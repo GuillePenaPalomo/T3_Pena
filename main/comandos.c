@@ -1,0 +1,314 @@
+/*
+ * comandos.c — Comandos de la consola del Taller 2.
+ *
+ * Aquí vive lo que es propio de esta aplicación: qué comandos hay y qué
+ * hace cada uno. La mecánica de leer y despachar líneas está en el
+ * componente «consola», el del Taller 1. Cada práctica añade sus comandos,
+ * para repetir cada prueba sin volver a compilar.
+ */
+#include "comandos.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "esp_timer.h"
+#include "esp_log.h"
+
+#include "tareas.h"
+#include "carga.h"
+#include "muestreo.h"
+#include "pulsador.h"
+#include "salida_modulada.h"
+#include "sensor_bme280.h"
+#include "temporizadores.h"
+
+/* Lee un entero dentro de un rango. strtol con comprobación del final:
+ * «12x» o «x» no son números. */
+static bool leer_entero(const char *texto, long minimo, long maximo, long *valor)
+{
+    char *fin = NULL;
+    const long v = strtol(texto, &fin, 10);
+    if (fin == texto || *fin != '\0' || v < minimo || v > maximo) {
+        return false;
+    }
+    *valor = v;
+    return true;
+}
+
+static int cmd_ayuda(int argc, char **argv)
+{
+    (void)argc; (void)argv;
+    printf("Comandos:\n");
+    consola_listar_comandos();
+    return 0;
+}
+
+static int cmd_estado(int argc, char **argv)
+{
+    (void)argc; (void)argv;
+    printf("tiempo desde el arranque: %lld s, tick a %d Hz\n",
+           esp_timer_get_time() / 1000000, configTICK_RATE_HZ);
+    printf("carga: %s\n", carga_nombre_modo(carga_modo()));
+    salida_modulada_escribir_estado();
+    printf("pulsaciones: %lu\n", (unsigned long)pulsador_contador());
+    printf("temporizadores: periodo %lu ms\n", (unsigned long)temporizadores_periodo_ms());
+
+    sensor_bme280_medida_t m;
+    if (sensor_bme280_ultima(&m)) {
+        const int64_t edad_ms = (esp_timer_get_time() - m.instante_us) / 1000;
+        printf("sensor (0x%02X): T=%.2f C  P=%.2f hPa", sensor_bme280_direccion(),
+               m.temperatura_c, m.presion_hpa);
+        if (!isnan(m.humedad_pct)) {
+            printf("  HR=%.1f %%", m.humedad_pct);
+        }
+        printf("  (medida #%lu, hace %lld ms)\n", (unsigned long)m.numero, edad_ms);
+    } else if (sensor_bme280_direccion() == 0) {
+        printf("sensor: no encontrado en el bus\n");
+    } else {
+        printf("sensor: sin medidas todavia\n");
+    }
+    return 0;
+}
+
+/* P1. */
+static int cmd_carga(int argc, char **argv)
+{
+    if (argc == 2) {
+        for (int m = 0; m < CARGA_N_MODOS; m++) {
+            if (strcmp(argv[1], carga_nombre_modo((carga_modo_t)m)) == 0) {
+                carga_fijar_modo((carga_modo_t)m);
+                printf("carga: %s\n", carga_nombre_modo(carga_modo()));
+                return 0;
+            }
+        }
+    } else if (argc == 1) {
+        printf("carga: %s. Trabajo acumulado: carga_a %lu ms, carga_b %lu ms\n",
+               carga_nombre_modo(carga_modo()), (unsigned long)carga_trabajo_ms(0),
+               (unsigned long)carga_trabajo_ms(1));
+        return 0;
+    }
+    printf("uso: carga [parada|turnos|inanicion|corregida]\n");
+    return 1;
+}
+
+/* P2. */
+static int cmd_muestreo(int argc, char **argv)
+{
+    (void)argc; (void)argv;
+    muestreo_escribir_resumenes();
+    return 0;
+}
+
+/* P3 y P4. La consola no llama a LEDC: le pide el cambio a la tarea de la
+ * salida, la única que lo maneja. */
+static int cmd_led(int argc, char **argv)
+{
+    long porcentaje;
+    esp_err_t err;
+    if (argc == 1) {
+        salida_modulada_escribir_estado();
+        return 0;
+    }
+    if (argc == 2 && strcmp(argv[1], "siguiente") == 0) {
+        err = salida_modulada_siguiente();
+    } else if (argc == 2 && leer_entero(argv[1], 0, 100, &porcentaje)) {
+        err = salida_modulada_fijar_porcentaje((uint32_t)porcentaje);
+    } else {
+        printf("uso: led [siguiente|<0-100>]\n");
+        return 1;
+    }
+    if (err != ESP_OK) {
+        printf("no se ha podido pedir el cambio (%s)\n", esp_err_to_name(err));
+        return 1;
+    }
+    return 0;
+}
+
+/* P4. */
+static int cmd_periodo(int argc, char **argv)
+{
+    long ms;
+    if (argc != 2 || !leer_entero(argv[1], TEMPORIZADORES_PERIODO_MIN_MS,
+                                  TEMPORIZADORES_PERIODO_MAX_MS, &ms)) {
+        printf("uso: periodo <ms>  (entre %d y %d)\n", TEMPORIZADORES_PERIODO_MIN_MS,
+               TEMPORIZADORES_PERIODO_MAX_MS);
+        return 1;
+    }
+    const esp_err_t err = temporizadores_fijar_periodo((uint32_t)ms);
+    if (err != ESP_OK) {
+        printf("no se ha podido cambiar el periodo (%s)\n", esp_err_to_name(err));
+        return 1;
+    }
+    printf("periodo de los dos temporizadores: %lu ms. Las medidas vuelven a empezar\n",
+           (unsigned long)temporizadores_periodo_ms());
+    return 0;
+}
+
+static int cmd_temporizadores(int argc, char **argv)
+{
+    (void)argc; (void)argv;
+    temporizadores_escribir_resumenes();
+    return 0;
+}
+
+/* Integración: lista de tareas, reparto del procesador y tabla de tareas.
+ *
+ * vTaskList() necesita unos 40 bytes por tarea, según su documentación en
+ * task.h; el programa tiene unas veinte. El búfer es estático porque solo
+ * lo usa la tarea de la consola. */
+static char texto_tareas[2048];
+
+/* Las tareas propias del programa, con la pila que se les dio en tareas.h. */
+static const struct {
+    const char *nombre;
+    uint32_t pila;
+} propias[] = {
+    { "carga_a",       PILA_CARGA },
+    { "carga_b",       PILA_CARGA },
+    { "informe_carga", PILA_INFORME_CARGA },
+    { "muestreo",      PILA_MUESTREO },
+    { "salida",        PILA_SALIDA },
+    { "pulsador",      PILA_PULSADOR },
+    { "medida_tempo",  PILA_MEDIDA_TEMPO },
+    { "consola",       PILA_CONSOLA },
+};
+
+/* Para la carga de cada núcleo entre dos llamadas. */
+#define MAX_TAREAS 32
+static TaskStatus_t estado[MAX_TAREAS];
+static configRUN_TIME_COUNTER_TYPE inactiva_antes[2];
+static configRUN_TIME_COUNTER_TYPE total_antes;
+
+/* La carga de cada núcleo desde la llamada anterior, que es el 100 % menos
+ * lo que se ejecutó su tarea inactiva. vTaskGetRunTimeStats() da el reparto
+ * desde el arranque, que mezcla todo lo que ha pasado desde entonces. Esto
+ * compara dos lecturas, como en U3-S6. */
+static void escribir_carga_reciente(void)
+{
+    configRUN_TIME_COUNTER_TYPE total = 0;
+    configRUN_TIME_COUNTER_TYPE inactiva[2] = { 0, 0 };
+    /* Devuelve 0, sin escribir nada, si hay más tareas que sitios. */
+    const UBaseType_t n = uxTaskGetSystemState(estado, MAX_TAREAS, &total);
+    for (UBaseType_t i = 0; i < n; i++) {
+        for (BaseType_t c = 0; c < 2; c++) {
+            if (estado[i].xHandle == xTaskGetIdleTaskHandleForCore(c)) {
+                inactiva[c] = estado[i].ulRunTimeCounter;
+            }
+        }
+    }
+    if (n == 0 || total_antes == 0) {
+        printf("Carga de cada nucleo: primera lectura; vuelve a pedir 'tareas' dentro de unos "
+               "segundos para tener la de ese intervalo.\n");
+    } else {
+        /* Restas sin signo: admiten una vuelta del contador entre dos lecturas. */
+        const uint32_t dt = (uint32_t)(total - total_antes);
+        printf("Carga de cada nucleo en los ultimos %lu ms:", (unsigned long)(dt / 1000));
+        for (int c = 0; c < 2; c++) {
+            const uint32_t libre = dt ? (uint32_t)((uint64_t)(uint32_t)(inactiva[c] - inactiva_antes[c])
+                                                   * 100u / dt) : 0;
+            printf("  nucleo %d, %lu %%", c, (unsigned long)(100u - (libre > 100u ? 100u : libre)));
+        }
+        printf("\n");
+    }
+    if (n != 0) {
+        inactiva_antes[0] = inactiva[0];
+        inactiva_antes[1] = inactiva[1];
+        total_antes = total;
+    }
+}
+
+static int cmd_tareas(int argc, char **argv)
+{
+    (void)argc; (void)argv;
+    printf("\n--- Lista de tareas (vTaskList) ---\n");
+    printf("Nombre\t\tEstado\tPrio\tPila\tNum\tNucleo\n");
+    vTaskList(texto_tareas);
+    printf("%s", texto_tareas);
+    printf("Estado: X en ejecucion (la que pide la lista), R lista, B bloqueada,\n"
+           "S suspendida o bloqueada sin plazo, D borrada. Pila: minimo libre, en bytes.\n"
+           "Nucleo: -1 sin afinidad.\n");
+
+    printf("\n--- Reparto del procesador desde el arranque (vTaskGetRunTimeStats) ---\n");
+    printf("Nombre\t\tTiempo (us)\tPorcentaje\n");
+    vTaskGetRunTimeStats(texto_tareas);
+    printf("%s", texto_tareas);
+    printf("Con dos nucleos, los porcentajes suman hasta 200 %%.\n\n");
+
+    escribir_carga_reciente();
+
+    printf("\n--- Tareas propias: pila asignada y marca de agua ---\n");
+    printf("%-14s %4s %6s %8s %8s %8s\n", "Nombre", "Prio", "Nucleo", "Pila", "Libre", "Usada");
+    for (size_t i = 0; i < sizeof(propias) / sizeof(propias[0]); i++) {
+        TaskHandle_t t = xTaskGetHandle(propias[i].nombre);
+        if (t == NULL) {
+            printf("%-14s no existe: su modulo no arranco\n", propias[i].nombre);
+            continue;
+        }
+        /* En ESP-IDF, la marca de agua y el tamaño de la pila van en bytes. */
+        const uint32_t libre = (uint32_t)uxTaskGetStackHighWaterMark(t);
+        const BaseType_t nucleo = xTaskGetCoreID(t);   /* tskNO_AFFINITY si no tiene */
+        printf("%-14s %4u %6d %8lu %8lu %8lu\n", propias[i].nombre, (unsigned)uxTaskPriorityGet(t),
+               (nucleo == tskNO_AFFINITY) ? -1 : (int)nucleo, (unsigned long)propias[i].pila,
+               (unsigned long)libre,
+               (unsigned long)(propias[i].pila - libre));
+    }
+    printf("\n");
+    return 0;
+}
+
+static int cmd_contador(int argc, char **argv)
+{
+    if (argc == 2 && strcmp(argv[1], "cero") == 0) {
+        pulsador_reiniciar_contador();
+    } else if (argc != 1) {
+        printf("uso: contador [cero]\n");
+        return 1;
+    }
+    printf("pulsaciones: %lu\n", (unsigned long)pulsador_contador());
+    return 0;
+}
+
+/* Ajusta el nivel de trazas de una etiqueta, para silenciar un módulo sin
+ * tocar el código. No se puede subir por encima del nivel con que se compiló
+ * el proyecto, que por omisión es INFO. Las etiquetas son las del TAG de cada
+ * fichero: carga, muestreo, salida, pulsador, temporizadores, bme280,
+ * consola y main. */
+static int cmd_trazas(int argc, char **argv)
+{
+    static const struct { const char *nombre; esp_log_level_t nivel; } niveles[] = {
+        { "no", ESP_LOG_NONE }, { "error", ESP_LOG_ERROR },
+        { "aviso", ESP_LOG_WARN }, { "info", ESP_LOG_INFO },
+    };
+    if (argc != 3) {
+        printf("uso: trazas <etiqueta|*> no|error|aviso|info\n");
+        return 1;
+    }
+    for (size_t i = 0; i < sizeof(niveles) / sizeof(niveles[0]); i++) {
+        if (strcmp(argv[2], niveles[i].nombre) == 0) {
+            esp_log_level_set(argv[1], niveles[i].nivel);
+            printf("trazas de '%s': %s\n", argv[1], niveles[i].nombre);
+            return 0;
+        }
+    }
+    printf("nivel no valido: '%s'\n", argv[2]);
+    return 1;
+}
+
+const consola_comando_t comandos_taller[] = {
+    { "ayuda",          "",                       "esta lista",                              cmd_ayuda },
+    { "estado",         "",                       "resumen de todos los modulos",            cmd_estado },
+    { "carga",          "[modo]",                 "parada, turnos, inanicion o corregida (P1)", cmd_carga },
+    { "muestreo",       "",                       "periodo y jitter del sensor (P2)",        cmd_muestreo },
+    { "led",            "[siguiente|<0-100>]",    "modo siguiente o ciclo de trabajo en % (P3, P4)", cmd_led },
+    { "periodo",        "<ms>",                   "periodo de los dos temporizadores (P4)",  cmd_periodo },
+    { "temporizadores", "",                       "periodo y jitter de los temporizadores (P4)", cmd_temporizadores },
+    { "tareas",         "",                       "lista de tareas, reparto y pilas",        cmd_tareas },
+    { "contador",       "[cero]",                 "consulta o pone a cero las pulsaciones",  cmd_contador },
+    { "trazas",         "<etiqueta> <nivel>",     "nivel de trazas de un modulo",            cmd_trazas },
+};
+
+const size_t comandos_taller_n = sizeof(comandos_taller) / sizeof(comandos_taller[0]);

@@ -1,0 +1,82 @@
+/*
+ * tareas.h — Prioridad, núcleo y pila de cada tarea del Taller 2.
+ *
+ * Es el ÚNICO sitio del proyecto donde aparece una prioridad, una afinidad
+ * o un tamaño de pila. Los componentes no lo incluyen: reciben esos datos
+ * como parámetros de inicialización desde main.c, igual que los pines. La
+ * tabla de tareas del README copia estos valores y añade la marca de agua
+ * medida con el comando «tareas».
+ *
+ * Criterio (U3-S5): a plazo más corto, más prioridad. Las cifras de cada
+ * plazo y su porqué están en el README, en «Prioridades».
+ *
+ * Regla del taller: todas las tareas que tienen que seguir funcionando
+ * cuando la carga acapara el núcleo 0 (modo de inanición) tienen más
+ * prioridad que la carga en ese modo, PRIO_CARGA_INANICION. Solo quedan por
+ * debajo la otra tarea de carga, la tarea de servicio de los temporizadores
+ * software (prioridad 1) y la tarea inactiva del núcleo 0: son las que la
+ * prueba quiere dejar sin procesador.
+ *
+ * Tareas del sistema que conviene tener presentes: la de esp_timer, con
+ * prioridad 22 y fijada al núcleo 0 por omisión; la de servicio de los
+ * temporizadores software, con prioridad 1, que sdkconfig.defaults fija al
+ * núcleo 0; y las inactivas, con prioridad 0, una por núcleo.
+ */
+#pragma once
+
+#include "freertos/FreeRTOS.h"
+
+/* Núcleos. La carga y lo que se mide frente a ella, en el 0. Las tareas que
+ * observan y cuyo trabajo no se mide, en el 1: así observar no altera lo que
+ * se observa. */
+#define NUCLEO_CARGA          0
+#define NUCLEO_OBSERVACION    1
+#define SIN_AFINIDAD          tskNO_AFFINITY
+
+/* Pulsador (P3): confirma una pulsación unas decenas de milisegundos después
+ * del flanco. Es el plazo más corto de las tareas propias. Valor del
+ * Taller 1. */
+#define PRIO_PULSADOR         6
+#define NUCLEO_PULSADOR       SIN_AFINIDAD
+#define PILA_PULSADOR         3072
+
+/* Muestreo del sensor (P2): el instante de cada muestra tiene que llegar a
+ * su hora, con un margen de pocos milisegundos. Va en el núcleo de la carga,
+ * por encima de ella. */
+#define PRIO_MUESTREO         5
+#define NUCLEO_MUESTREO       NUCLEO_CARGA
+#define PILA_MUESTREO         4096
+
+/* Medida de los temporizadores (P4): recoge los instantes que le mandan las
+ * dos funciones de respuesta. Tiene que vaciar la cola antes de que se
+ * llene. No se mide su propio retraso: el instante ya viene tomado. */
+#define PRIO_MEDIDA_TEMPO     5
+#define NUCLEO_MEDIDA_TEMPO   NUCLEO_OBSERVACION
+#define PILA_MEDIDA_TEMPO     3072
+
+/* Salida modulada (P3): aplica un cambio de modo o de ciclo de trabajo. Su
+ * plazo es el de la vista de una persona, unas décimas de segundo. */
+#define PRIO_SALIDA           4
+#define NUCLEO_SALIDA         SIN_AFINIDAD
+#define PILA_SALIDA           3072
+
+/* Consola: responde a lo que se teclea, también a escala humana. Por encima
+ * de la carga en inanición, para que siga respondiendo en ese modo. */
+#define PRIO_CONSOLA          4
+#define NUCLEO_CONSOLA        SIN_AFINIDAD
+#define PILA_CONSOLA          4096
+
+/* Informe de la carga (P1): una línea por segundo con lo que ha avanzado
+ * cada tarea de carga. */
+#define PRIO_INFORME_CARGA    4
+#define NUCLEO_INFORME_CARGA  NUCLEO_OBSERVACION
+#define PILA_INFORME_CARGA    3072
+
+/* Carga (P1): cálculo de fondo, sin plazo. Por encima de la tarea inactiva y
+ * de la de servicio de los temporizadores (1), como pide P4, y por debajo de
+ * todas las demás. En inanición, carga_b sube a PRIO_CARGA_INANICION y deja
+ * de bloquearse. En corregida, conserva esa prioridad y vuelve a bloquearse. */
+#define PRIO_CARGA            2
+#define PRIO_CARGA_INANICION  3
+#define NUCLEO_CARGA_TAREAS   NUCLEO_CARGA
+#define PILA_CARGA            3072

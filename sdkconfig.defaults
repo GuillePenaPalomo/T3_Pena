@@ -1,0 +1,30 @@
+# Configuracion de partida del Taller 2. Este fichero se escribe a mano y se
+# versiona; sdkconfig lo genera la herramienta y no se versiona.
+#
+# Solo se aplica cuando se genera la configuracion: al fijar el destino o al
+# borrar build/. Si lo cambias con el proyecto ya configurado, vuelve a fijar
+# el destino (T2_0_Sesion_de_preparacion).
+
+# Chip del curso.
+CONFIG_IDF_TARGET="esp32s3"
+
+# Frecuencia del tick del planificador: 1000 Hz, un tick por milisegundo,
+# como en todos los proyectos de la asignatura.
+CONFIG_FREERTOS_HZ=1000
+
+# Herramientas de inspeccion de FreeRTOS, para el comando «tareas»
+# (Component config > FreeRTOS > Kernel):
+#   configUSE_TRACE_FACILITY y configUSE_STATS_FORMATTING_FUNCTIONS incluyen
+#     vTaskList() y vTaskGetRunTimeStats();
+#   configGENERATE_RUN_TIME_STATS cuenta el tiempo de ejecucion de cada tarea;
+#   la ultima anade a vTaskList() la columna del nucleo de cada tarea.
+CONFIG_FREERTOS_USE_TRACE_FACILITY=y
+CONFIG_FREERTOS_USE_STATS_FORMATTING_FUNCTIONS=y
+CONFIG_FREERTOS_GENERATE_RUN_TIME_STATS=y
+CONFIG_FREERTOS_VTASKLIST_INCLUDE_COREID=y
+
+# P4: la tarea de servicio de los temporizadores software, al nucleo 0, el de
+# la carga y el de la tarea de esp_timer. Por omision no tiene afinidad, se
+# ejecutaria en el nucleo 1 y la carga no la retrasaria
+# (Component config > FreeRTOS > Kernel > configTIMER_SERVICE_TASK_CORE_AFFINITY).
+CONFIG_FREERTOS_TIMER_TASK_AFFINITY_CPU0=y

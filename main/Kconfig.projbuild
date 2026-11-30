@@ -1,0 +1,104 @@
+menu "Taller 2 - FreeRTOS"
+
+    menu "P1 - Carga"
+
+        config T2_CARGA_RAFAGA_MS
+            int "Rafaga de calculo de cada tarea de carga (ms)"
+            range 2 500
+            default 20
+            help
+                Tiempo de reloj que calcula cada tarea de carga en cada ciclo,
+                desde que despierta. Tiene que ser de varios ticks.
+
+        config T2_CARGA_ESPERA_MS
+            int "Resto del ciclo, con las dos tareas bloqueadas (ms)"
+            range 2 500
+            default 27
+            help
+                El ciclo de la carga es la rafaga mas esta espera. Mientras
+                las dos tareas estan bloqueadas se ejecuta la tarea inactiva
+                del nucleo. El ciclo no debe ser divisor del periodo del
+                sensor ni multiplo del de los temporizadores: con 20 + 27 =
+                47 ms, cada activacion cae en un punto distinto del ciclo.
+
+    endmenu
+
+    menu "P2 - Muestreo del sensor"
+
+        config T2_PERIODO_SENSOR_MS
+            int "Periodo de muestreo del sensor (ms)"
+            range 10 60000
+            default 1000
+            help
+                Cada cuanto se activa la tarea de muestreo y lee el BME280.
+
+        config T2_INTERVALOS_POR_RESUMEN
+            int "Intervalos por resumen de periodo y jitter"
+            range 5 1000
+            default 50
+            help
+                Numero de intervalos entre activaciones que resume cada
+                medida, en P2 y en P4.
+
+    endmenu
+
+    menu "P3 - Pulsador y salida modulada"
+
+        config T2_VENTANA_ANTIRREBOTE_MS
+            int "Ventana de antirrebote, o tiempo de guarda (ms)"
+            range 1 200
+            default 30
+            help
+                Despues de un flanco aceptado, los flancos que llegan antes de
+                que pase este tiempo se descartan como rebote. Valor del
+                Taller 1.
+
+        config T2_CONFIRMACION_MS
+            int "Espera antes de confirmar el nivel (ms)"
+            range 1 200
+            default 20
+            help
+                Cuanto despues del flanco se comprueba que el pin sigue
+                pulsado. Valor del Taller 1.
+
+        config T2_TRAZAR_FLANCOS
+            bool "Trazar el instante de cada flanco del pulsador"
+            default n
+            help
+                Traza cada flanco con su instante y lo que se decide de el,
+                como en el Taller 1.
+
+        config T2_LEDC_FRECUENCIA_HZ
+            int "Frecuencia de la salida modulada (Hz)"
+            range 1 40000000
+            default 5000
+
+        config T2_LEDC_RESOLUCION_BITS
+            int "Resolucion del ciclo de trabajo (bits)"
+            range 1 14
+            default 13
+            help
+                El temporizador de LEDC necesita un reloj de al menos
+                frecuencia x 2^resolucion. Con 80 MHz, a 5 kHz caben 13 bits
+                y no 14.
+
+        config T2_TRANSICION_MS
+            int "Duracion de cada subida o bajada del modo transicion (ms)"
+            range 100 10000
+            default 1500
+
+    endmenu
+
+    menu "P4 - Temporizadores"
+
+        config T2_PERIODO_TEMPORIZADORES_MS
+            int "Periodo de la alarma y del temporizador software (ms)"
+            range 1 1000
+            default 10
+            help
+                El mismo para los dos. Se cambia en ejecucion con el comando
+                'periodo' de la consola.
+
+    endmenu
+
+endmenu
