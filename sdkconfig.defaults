@@ -1,4 +1,4 @@
-# Configuracion de partida del Taller 2. Este fichero se escribe a mano y se
+# Configuracion de partida del Taller 3. Este fichero se escribe a mano y se
 # versiona; sdkconfig lo genera la herramienta y no se versiona.
 #
 # Solo se aplica cuando se genera la configuracion: al fijar el destino o al

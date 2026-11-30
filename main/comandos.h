@@ -1,5 +1,5 @@
 /*
- * comandos.h — Tabla de comandos de la consola del Taller 2.
+ * comandos.h — Tabla de comandos de la consola del Taller 3.
  */
 #pragma once
 

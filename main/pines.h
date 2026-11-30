@@ -1,5 +1,5 @@
 /*
- * pines.h — Asignación de pines del Taller 2.
+ * pines.h — Asignación de pines del Taller 3.
  *
  * Es el ÚNICO sitio del proyecto donde aparece un número de pin. Los
  * componentes no lo incluyen: reciben su pin como parámetro de

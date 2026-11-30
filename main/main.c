@@ -1,5 +1,5 @@
 /*
- * main.c — Taller 2 · FreeRTOS: tareas, prioridades y temporización.
+ * main.c — Taller 3 · Concurrencia: mutex, semáforos y colas.
  *
  * Código de referencia. Integra las cuatro prácticas del taller, cada una en
  * su componente: la carga de P1, la tarea periódica del sensor de P2, la
@@ -57,12 +57,11 @@ static void al_pulsar(void *arg)
 
 void app_main(void)
 {
-    ESP_LOGI(TAG, "Taller 2 - FreeRTOS: tareas, prioridades y temporizacion. Tick a %d Hz",
+    ESP_LOGI(TAG, "Taller 3 - Concurrencia: mutex, semaforos y colas. Tick a %d Hz",
              configTICK_RATE_HZ);
     if (configTICK_RATE_HZ != 1000) {
         /* sdkconfig.defaults pide 1000 Hz. Si no se aplicó, las esperas se
-         * redondean a múltiplos de 10 ms y P2 y P4 no miden lo previsto
-         * (T2_0_Sesion_de_preparacion). */
+         * redondean a múltiplos de 10 ms. */
         ESP_LOGW(TAG, "el tick no esta a 1000 Hz: vuelve a fijar el destino para aplicar "
                       "sdkconfig.defaults");
     }
@@ -73,8 +72,8 @@ void app_main(void)
         .prioridad = PRIO_CARGA,
         .prioridad_inanicion = PRIO_CARGA_INANICION,
         .pila = PILA_CARGA,
-        .rafaga_ms = CONFIG_T2_CARGA_RAFAGA_MS,
-        .espera_ms = CONFIG_T2_CARGA_ESPERA_MS,
+        .rafaga_ms = CONFIG_T3_CARGA_RAFAGA_MS,
+        .espera_ms = CONFIG_T3_CARGA_ESPERA_MS,
         .nucleo_informe = NUCLEO_INFORME_CARGA,
         .prioridad_informe = PRIO_INFORME_CARGA,
         .pila_informe = PILA_INFORME_CARGA,
@@ -89,8 +88,8 @@ void app_main(void)
     };
     const bool con_sensor = (comprobar("sensor_bme280", sensor_bme280_iniciar(&sensor)) == ESP_OK);
     const muestreo_config_t muestreo = {
-        .periodo_ms = CONFIG_T2_PERIODO_SENSOR_MS,
-        .intervalos = CONFIG_T2_INTERVALOS_POR_RESUMEN,
+        .periodo_ms = CONFIG_T3_PERIODO_SENSOR_MS,
+        .intervalos = CONFIG_T3_INTERVALOS_POR_RESUMEN,
         .con_sensor = con_sensor,
         .nucleo = NUCLEO_MUESTREO,
         .prioridad = PRIO_MUESTREO,
@@ -101,9 +100,9 @@ void app_main(void)
     /* P3. La salida antes que el pulsador, que le manda las pulsaciones. */
     const salida_modulada_config_t salida = {
         .pin = PIN_LED,
-        .frecuencia_hz = CONFIG_T2_LEDC_FRECUENCIA_HZ,
-        .resolucion_bits = CONFIG_T2_LEDC_RESOLUCION_BITS,
-        .transicion_ms = CONFIG_T2_TRANSICION_MS,
+        .frecuencia_hz = CONFIG_T3_LEDC_FRECUENCIA_HZ,
+        .resolucion_bits = CONFIG_T3_LEDC_RESOLUCION_BITS,
+        .transicion_ms = CONFIG_T3_TRANSICION_MS,
         .nucleo = NUCLEO_SALIDA,
         .prioridad = PRIO_SALIDA,
         .pila = PILA_SALIDA,
@@ -112,9 +111,9 @@ void app_main(void)
 
     const pulsador_config_t pulsador = {
         .pin = PIN_PULSADOR,
-        .guarda_ms = CONFIG_T2_VENTANA_ANTIRREBOTE_MS,
-        .confirmacion_ms = CONFIG_T2_CONFIRMACION_MS,
-#ifdef CONFIG_T2_TRAZAR_FLANCOS
+        .guarda_ms = CONFIG_T3_VENTANA_ANTIRREBOTE_MS,
+        .confirmacion_ms = CONFIG_T3_CONFIRMACION_MS,
+#ifdef CONFIG_T3_TRAZAR_FLANCOS
         .trazar_flancos = true,
 #else
         .trazar_flancos = false,
@@ -129,8 +128,8 @@ void app_main(void)
 
     /* P4. */
     const temporizadores_config_t temporizadores = {
-        .periodo_ms = CONFIG_T2_PERIODO_TEMPORIZADORES_MS,
-        .intervalos = CONFIG_T2_INTERVALOS_POR_RESUMEN,
+        .periodo_ms = CONFIG_T3_PERIODO_TEMPORIZADORES_MS,
+        .intervalos = CONFIG_T3_INTERVALOS_POR_RESUMEN,
         .nucleo_medida = NUCLEO_MEDIDA_TEMPO,
         .prioridad_medida = PRIO_MEDIDA_TEMPO,
         .pila_medida = PILA_MEDIDA_TEMPO,

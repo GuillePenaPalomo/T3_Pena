@@ -1,5 +1,5 @@
 /*
- * tareas.h — Prioridad, núcleo y pila de cada tarea del Taller 2.
+ * tareas.h — Prioridad, núcleo y pila de cada tarea del Taller 3.
  *
  * Es el ÚNICO sitio del proyecto donde aparece una prioridad, una afinidad
  * o un tamaño de pila. Los componentes no lo incluyen: reciben esos datos

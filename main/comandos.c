@@ -1,5 +1,5 @@
 /*
- * comandos.c — Comandos de la consola del Taller 2.
+ * comandos.c — Comandos de la consola del Taller 3.
  *
  * Aquí vive lo que es propio de esta aplicación: qué comandos hay y qué
  * hace cada uno. La mecánica de leer y despachar líneas está en el
