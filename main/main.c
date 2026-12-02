@@ -2,7 +2,8 @@
  * main.c — Taller 3 · Concurrencia: mutex, semáforos y colas.
  *
  * Código de referencia. Integra las cuatro prácticas del taller, cada una en
- * su componente: la carga de P1, la tarea periódica del sensor de P2, la
+ * su componente: el registro compartido con mutex y la tarea de aviso de P1,
+ * la carga, la tarea periódica del sensor de P2, la
  * salida modulada con el pulsador de P3 y los temporizadores de P4, con la
  * consola del Taller 1 para mandarlo todo. Este fichero solo inicializa y
  * arranca. Los pines están en pines.h y las prioridades, núcleos y pilas,
@@ -24,6 +25,8 @@
 #include "sensor_bme280.h"
 #include "carga.h"
 #include "muestreo.h"
+#include "registro.h"
+#include "aviso.h"
 #include "salida_modulada.h"
 #include "temporizadores.h"
 
@@ -80,6 +83,10 @@ void app_main(void)
     };
     comprobar("carga", carga_iniciar(&carga));
 
+    /* P1. El registro, antes que la tarea que lo escribe (muestreo) y que las
+     * que lo leen (aviso y consola): crea su mutex. */
+    comprobar("registro", registro_iniciar());
+
     /* P2. Si el sensor no responde, la tarea periódica arranca igual y mide
      * su periodo sin leer nada. */
     const sensor_bme280_config_t sensor = {
@@ -96,6 +103,17 @@ void app_main(void)
         .pila = PILA_MUESTREO,
     };
     comprobar("muestreo", muestreo_iniciar(&muestreo));
+
+    /* P1. Segundo lector del registro. Sin sensor no habrá medidas, pero
+     * arranca igual: registro_leer() devuelve ESP_ERR_NOT_FOUND y lo reintenta. */
+    const aviso_config_t aviso = {
+        .periodo_ms = CONFIG_T3_PERIODO_AVISO_MS,
+        .umbral_decimas_c = CONFIG_T3_UMBRAL_DECIMAS_C,
+        .prioridad = PRIO_AVISO,
+        .nucleo = NUCLEO_AVISO,
+        .pila = PILA_AVISO,
+    };
+    comprobar("aviso", aviso_iniciar(&aviso));
 
     /* P3. La salida antes que el pulsador, que le manda las pulsaciones. */
     const salida_modulada_config_t salida = {

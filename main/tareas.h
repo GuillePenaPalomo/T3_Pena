@@ -72,6 +72,14 @@
 #define NUCLEO_INFORME_CARGA  NUCLEO_OBSERVACION
 #define PILA_INFORME_CARGA    3072
 
+/* Aviso por umbral (P1): segundo lector del registro, cada 97 ms. Su plazo
+ * es el de una persona que lee el aviso. Observa, así que va en el núcleo 1.
+ * Con prioridad 4 quedan libres en ese núcleo las prioridades 1, 2 y 3 para
+ * las tres tareas de la inversión de prioridad (P2). */
+#define PRIO_AVISO            4
+#define NUCLEO_AVISO          NUCLEO_OBSERVACION
+#define PILA_AVISO            3072
+
 /* Carga (P1): cálculo de fondo, sin plazo. Por encima de la tarea inactiva y
  * de la de servicio de los temporizadores (1), como pide P4, y por debajo de
  * todas las demás. En inanición, carga_b sube a PRIO_CARGA_INANICION y deja

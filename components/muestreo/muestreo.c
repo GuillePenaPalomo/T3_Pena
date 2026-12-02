@@ -14,6 +14,12 @@
  * xQueueOverwrite() y xQueuePeek(), como la última medida del sensor en el
  * Taller 1: un resumen son varias palabras y la consola lo lee desde otra
  * tarea.
+ *
+ * La medida del sensor (Taller 3, P1). Ya no se guarda en un buzón del
+ * sensor: se mide en una variable local y se escribe en el componente
+ * «registro», que la protege con un mutex. Si vence el plazo del mutex, la
+ * medida se pierde y la siguiente activación guarda la siguiente; el
+ * registro lo cuenta como plazo vencido de escritura.
  */
 #include "muestreo.h"
 
@@ -27,6 +33,7 @@
 #include "medida.h"
 #include "carga.h"
 #include "sensor_bme280.h"
+#include "registro.h"
 
 static const char *TAG = "muestreo";
 
@@ -65,8 +72,14 @@ static void tarea_muestreo(void *arg)
                      (unsigned long)resumen.tardias);
         }
 
-        if (cfg.con_sensor && sensor_bme280_medir(NULL) != ESP_OK) {
-            lecturas_fallidas++;
+        if (cfg.con_sensor) {
+            sensor_bme280_medida_t m;
+            if (sensor_bme280_medir(&m) != ESP_OK) {
+                lecturas_fallidas++;            /* Fallo del sensor */
+            } else {
+                /* Un plazo vencido ya lo cuenta el registro. */
+                (void)registro_escribir(&m);
+            }
         }
     }
 }

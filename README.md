@@ -13,7 +13,7 @@ Este repositorio reúne en un solo proyecto de ESP-IDF las cuatro prácticas del
 
 | Práctica | Componente | Qué hace |
 | --- | --- | --- |
-| P1 · Recurso compartido con mutex | `` |  |
+| P1 · Recurso compartido con mutex | `registro`, `aviso` | La última medida del sensor en un registro protegido con un mutex con plazo, y una tarea que avisa cuando la temperatura cruza un umbral |
 | P2 · Inversión de prioridad | `` |  |
 | P3 · De la rutina de interrupción a la tarea | `` |  |
 | P4 · Colas | `` |  |
@@ -55,6 +55,7 @@ La prioridad, el núcleo y la pila de cada tarea están en `main/tareas.h`, que 
 | `medida_tempo` | 5 | Cada muestra de los temporizadores, cada 10 ms por cada uno | 1 | 3072 | 2232 | Tiene que vaciar su cola antes de que se llene |
 | `salida` | 4 | Orden de cambio del LED | Sin afinidad | 3072 | 1616 | Responde a una persona: unas décimas de segundo |
 | `consola` | 4 | Línea tecleada | Sin afinidad, hasta que usa la coma flotante (véase «La lista de tareas») | 4096 | 2416 | Responde a una persona. Por encima de la carga en inanición |
+| `aviso` | 4 | Periódica, 97 ms | 1 | 3072 | Pendiente de medir | Avisa a una persona: unas décimas de segundo. Deja libres las prioridades 1 a 3 del núcleo 1 para la P2 |
 | `informe_carga` | 4 | Periódica, 1000 ms | 1 | 3072 | 1656 | Una línea por segundo; por encima de la carga en inanición |
 | `carga_a`, `carga_b` | 2 (`carga_b`, 3 en inanición y corregida) | Ciclo de 47 ms: 20 de cálculo y 27 bloqueadas | 0 | 3072 | 2344 y 2336 | Cálculo de fondo, sin plazo |
 
@@ -75,11 +76,38 @@ Al arrancar puede salir un aviso de `spi_flash`: `Detected size(16384k) larger t
 
 ### ¿Qué se construye?
 
+El buzón del sensor de los talleres anteriores desaparece. La última medida pasa a un **registro** en su propio componente, `registro`, con su mutex y dos funciones de acceso con plazo: `registro_escribir()` y `registro_leer()`. Nadie toca el registro sin pasar por ellas.
+
+- **Escritor**: la tarea `muestreo` (núcleo 0, prioridad 5, cada 1000 ms). Mide en una variable local con `sensor_bme280_medir()` y la escribe en el registro.
+- **Lectores**: la tarea `aviso` (núcleo 1, prioridad 4, cada 97 ms), que escribe «sube de» o «baja de» cuando la temperatura cruza el umbral, y la consola, con el comando `estado`.
+
+Cada campo del registro guarda su valor y el número de la medida que lo escribió. Una copia con números distintos ha mezclado dos medidas. `registro_leer()` lo comprueba después de soltar el mutex y lo cuenta.
+
+Para la prueba, el comando `registro` permite quitar el mutex (`registro mutex no`) y alargar la escritura con una espera entre campos (`registro espera <ms>`). El registro cuenta las lecturas, las lecturas mezcladas y los plazos vencidos de escritura y de lectura.
+
 ### Decisiones tomadas
+
+- **Plazo del mutex, 10 ms.** Un uso normal sostiene el mutex unos pocos microsegundos, así que 10 ms solo vence si algo va mal. Además, es mucho menor que el periodo del lector (97 ms) y del sensor (1000 ms).
+- **Espera máxima entre campos, 200 ms.** Hay tres esperas por escritura: con 200 ms suman 600 ms, que caben con holgura en el periodo de 1000 ms del sensor.
+- **El modo se copia al empezar cada operación.** Si `registro_escribir()` mirara `con_mutex` otra vez al devolver, un `registro mutex si` tecleado a mitad de una escritura sin mutex haría un *give* sin *take*, y la placa se reiniciaría en `xTaskPriorityDisinherit`.
+- **Ningún `return` entre el *take* y el *give*, y ninguna traza con el mutex tomado.** Los lectores copian y sueltan, y después comprueban y escriben con la copia.
+- **Las cuentas son `atomic_uint_fast32_t`.** Las incrementan varias tareas (`muestreo`, `aviso` y la consola), y un `++` normal puede perder incrementos.
+- **Periodo de `aviso`, 97 ms.** Es primo, así que no comparte divisores con los 1000 ms del sensor: sus lecturas recorren todos los puntos del ciclo de escritura.
+- **Histéresis de 0,2 °C en el aviso.** Con la temperatura justo en el umbral, el ruido del sensor daría un aviso en cada medida.
 
 ### ¿Qué se debería ver?
 
+Cada caso dura un minuto y empieza con `registro cero`. `aviso` lee unas 60 000 / 97 ≈ 618 veces por minuto.
+
+| Caso | Comandos | Se espera |
+| --- | --- | --- |
+| 6 · Uso normal | `registro mutex si`, `registro espera 0` | 0 mezcladas y 0 plazos vencidos |
+| 7 · Sin mutex | `registro mutex no`, `registro espera 5` | Lecturas mezcladas. La escritura queda a medias 3 × 5 = 15 ms de cada 1000, así que unas 618 × 15 / 1000 ≈ 9 por minuto |
+| 8 · Con mutex, escritura más larga que el plazo | `registro mutex si`, `registro espera 20` | 0 mezcladas. La escritura sostiene el mutex 60 ms. Un lector que llega cuando faltan más de 10 ms agota el plazo: es una ventana de 50 ms por segundo, unos 618 × 50 / 1000 ≈ 31 plazos vencidos de lectura por minuto |
+
 ### Resultado observado en placa
+
+*Pendiente de completar con las salidas del comando `registro` en cada caso.*
 
 ## P2 · Inversión de prioridad
 
@@ -96,6 +124,8 @@ La configuración del proyecto es accesible desde Visual Studio Code escribiendo
 
 | Opción | Por omisión | Para qué |
 | --- | --- | --- |
+| `T3_PERIODO_AVISO_MS` | 97 | Periodo de la tarea `aviso` (P1) |
+| `T3_UMBRAL_DECIMAS_C` | 250 | Umbral del aviso, en décimas de °C: 250 = 25,0 °C (P1) |
 |  |  |  |
 |  |  |  |
 |  |  |  |
@@ -121,6 +151,8 @@ T3_Pena/
 │   ├── tareas.h            prioridades, núcleos y pilas, en un único sitio
 │   └── Kconfig.projbuild   opciones del menú de configuración
 └── components/
+    ├── registro/           P1: la última medida, protegida con un mutex
+    ├── aviso/              P1: tarea de aviso por umbral de temperatura
     ├── carga/              del Taller 2
     ├── muestreo/           del Taller 2
     ├── medida/             del Taller 2
@@ -137,4 +169,5 @@ Los componentes no incluyen `pines.h` ni `tareas.h` porque reciben su pin, su pr
 
 - Ejemplos de la unidad 4 de la asignatura: `SEyTR_XXX` (U4-SX) para XXX
 - Material de la asignatura para la preparación, elaboración y apoyo al alumno del Taller 3.
+- Herramienta de asistencia: Claude Code (Anthropic), usado para revisar el código de la P1, explicar errores de compilación y redactar parte de los componentes `registro` y `aviso` y de esta sección.
 - Solución de referencia del Taller 2 · FreeRTOS: tareas, prioridades y temporización de Sistemas Empotrados y de Tiempo Real: [SEyTR_T2_freertos](https://github.com/SEyTR-MURA/SEyTR_T2_freertos)

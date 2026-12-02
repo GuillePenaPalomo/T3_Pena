@@ -24,6 +24,7 @@
 #include "pulsador.h"
 #include "salida_modulada.h"
 #include "sensor_bme280.h"
+#include "registro.h"
 #include "temporizadores.h"
 
 /* Lee un entero dentro de un rango. strtol con comprobación del final:
@@ -57,21 +58,62 @@ static int cmd_estado(int argc, char **argv)
     printf("pulsaciones: %lu\n", (unsigned long)pulsador_contador());
     printf("temporizadores: periodo %lu ms\n", (unsigned long)temporizadores_periodo_ms());
 
-    sensor_bme280_medida_t m;
-    if (sensor_bme280_ultima(&m)) {
-        const int64_t edad_ms = (esp_timer_get_time() - m.instante_us) / 1000;
+    /* P1. La consola es un lector más del registro: pasa por registro_leer()
+     * y escribe con la copia, ya sin el mutex. */
+    registro_t r;
+    const esp_err_t err = registro_leer(&r);
+    if (err == ESP_OK) {
+        const int64_t edad_ms = (esp_timer_get_time() - r.instante_us.valor) / 1000;
         printf("sensor (0x%02X): T=%.2f C  P=%.2f hPa", sensor_bme280_direccion(),
-               m.temperatura_c, m.presion_hpa);
-        if (!isnan(m.humedad_pct)) {
-            printf("  HR=%.1f %%", m.humedad_pct);
+               r.temperatura_c.valor, r.presion_hpa.valor);
+        if (!isnan(r.humedad_pct.valor)) {
+            printf("  HR=%.1f %%", r.humedad_pct.valor);
         }
-        printf("  (medida #%lu, hace %lld ms)\n", (unsigned long)m.numero, edad_ms);
+        printf("  (medida #%lu, hace %lld ms)", (unsigned long)r.temperatura_c.numero, edad_ms);
+        const uint32_t n = r.temperatura_c.numero;
+        if (r.presion_hpa.numero != n || r.humedad_pct.numero != n || r.instante_us.numero != n) {
+            printf("  MEZCLADA: #%lu #%lu #%lu #%lu", (unsigned long)n,
+                   (unsigned long)r.presion_hpa.numero, (unsigned long)r.humedad_pct.numero,
+                   (unsigned long)r.instante_us.numero);
+        }
+        printf("\n");
     } else if (sensor_bme280_direccion() == 0) {
         printf("sensor: no encontrado en el bus\n");
-    } else {
+    } else if (err == ESP_ERR_NOT_FOUND) {
         printf("sensor: sin medidas todavia\n");
+    } else {
+        printf("sensor: no se ha podido leer el registro (%s)\n", esp_err_to_name(err));
     }
     return 0;
+}
+
+/* P1. Modo de prueba y cuentas del registro compartido. */
+static int cmd_registro(int argc, char **argv)
+{
+    long ms;
+    if (argc == 1) {
+        registro_escribir_cuentas();
+        return 0;
+    }
+    if (argc == 2 && strcmp(argv[1], "cero") == 0) {
+        registro_cuentas_a_cero();
+        registro_escribir_cuentas();
+        return 0;
+    }
+    if (argc == 3 && strcmp(argv[1], "espera") == 0 &&
+        leer_entero(argv[2], 0, REGISTRO_ESPERA_MAX_MS, &ms)) {
+        registro_fijar_espera_ms((uint32_t)ms);   /* Ya comprobado el límite */
+        registro_escribir_cuentas();
+        return 0;
+    }
+    if (argc == 3 && strcmp(argv[1], "mutex") == 0 &&
+        (strcmp(argv[2], "si") == 0 || strcmp(argv[2], "no") == 0)) {
+        registro_usar_mutex(strcmp(argv[2], "si") == 0);
+        registro_escribir_cuentas();
+        return 0;
+    }
+    printf("uso: registro [cero | espera <0-%d> | mutex si|no]\n", REGISTRO_ESPERA_MAX_MS);
+    return 1;
 }
 
 /* P1. */
@@ -171,6 +213,7 @@ static const struct {
     { "carga_b",       PILA_CARGA },
     { "informe_carga", PILA_INFORME_CARGA },
     { "muestreo",      PILA_MUESTREO },
+    { "aviso",         PILA_AVISO },
     { "salida",        PILA_SALIDA },
     { "pulsador",      PILA_PULSADOR },
     { "medida_tempo",  PILA_MEDIDA_TEMPO },
@@ -275,7 +318,7 @@ static int cmd_contador(int argc, char **argv)
 /* Ajusta el nivel de trazas de una etiqueta, para silenciar un módulo sin
  * tocar el código. No se puede subir por encima del nivel con que se compiló
  * el proyecto, que por omisión es INFO. Las etiquetas son las del TAG de cada
- * fichero: carga, muestreo, salida, pulsador, temporizadores, bme280,
+ * fichero: carga, muestreo, aviso, salida, pulsador, temporizadores, bme280,
  * consola y main. */
 static int cmd_trazas(int argc, char **argv)
 {
@@ -301,7 +344,8 @@ static int cmd_trazas(int argc, char **argv)
 const consola_comando_t comandos_taller[] = {
     { "ayuda",          "",                       "esta lista",                              cmd_ayuda },
     { "estado",         "",                       "resumen de todos los modulos",            cmd_estado },
-    { "carga",          "[modo]",                 "parada, turnos, inanicion o corregida (P1)", cmd_carga },
+    { "registro",       "[cero|espera <ms>|mutex si|no]", "cuentas y modo de prueba del registro (P1)", cmd_registro },
+    { "carga",          "[modo]",                "parada, turnos, inanicion o corregida (P1)", cmd_carga },
     { "muestreo",       "",                       "periodo y jitter del sensor (P2)",        cmd_muestreo },
     { "led",            "[siguiente|<0-100>]",    "modo siguiente o ciclo de trabajo en % (P3, P4)", cmd_led },
     { "periodo",        "<ms>",                   "periodo de los dos temporizadores (P4)",  cmd_periodo },
