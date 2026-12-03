@@ -14,7 +14,7 @@ Este repositorio reúne en un solo proyecto de ESP-IDF las cuatro prácticas del
 | Práctica | Componente | Qué hace |
 | --- | --- | --- |
 | P1 · Recurso compartido con mutex | `registro`, `aviso` | La última medida del sensor en un registro protegido con un mutex con plazo, y una tarea que avisa cuando la temperatura cruza un umbral |
-| P2 · Inversión de prioridad | `` |  |
+| P2 · Inversión de prioridad | `inversion` | Tres tareas en el núcleo 1 que miden la espera de la alta con un semáforo binario y con un mutex como cerrojo |
 | P3 · De la rutina de interrupción a la tarea | `` |  |
 | P4 · Colas | `` |  |
 | Integración | `consola`, `main/comandos.c` | Un comando por prueba, la lista de tareas y el reparto del procesador |
@@ -57,6 +57,9 @@ La prioridad, el núcleo y la pila de cada tarea están en `main/tareas.h`, que 
 | `consola` | 4 | Línea tecleada | Sin afinidad, hasta que usa la coma flotante (véase «La lista de tareas») | 4096 | 2416 | Responde a una persona. Por encima de la carga en inanición |
 | `aviso` | 4 | Periódica, 97 ms | 1 | 3072 | Pendiente de medir | Avisa a una persona: unas décimas de segundo. Deja libres las prioridades 1 a 3 del núcleo 1 para la P2 |
 | `informe_carga` | 4 | Periódica, 1000 ms | 1 | 3072 | 1656 | Una línea por segundo; por encima de la carga en inanición |
+| `inv_alta` | 3 | Aviso de `inv_baja`, en cada prueba | 1 | 3072 | Pendiente de medir | Alta de la prueba de inversión (P2) |
+| `inv_media` | 2 | Aviso de `inv_baja`, en cada prueba | 1 | 3072 | Pendiente de medir | Media de la prueba de inversión (P2) |
+| `inv_baja` | 1 | Aviso de la consola, en cada prueba | 1 | 3072 | Pendiente de medir | Baja de la prueba de inversión (P2). Por encima solo de `IDLE1` |
 | `carga_a`, `carga_b` | 2 (`carga_b`, 3 en inanición y corregida) | Ciclo de 47 ms: 20 de cálculo y 27 bloqueadas | 0 | 3072 | 2344 y 2336 | Cálculo de fondo, sin plazo |
 
 En esta lista de tareas se pueden añadir algunas propias del sistema: `ipc0` e `ipc1`, que ESP-IDF usa para pedir trabajo de un núcleo a otro; `esp_timer`, con prioridad 22 y fijada al núcleo 0 por omisión; `Tmr Svc`, la tarea de servicio de los temporizadores software, con prioridad 1 y fijada al núcleo 0 por `sdkconfig.defaults`; e `IDLE0` e `IDLE1`, con prioridad 0.
@@ -111,6 +114,51 @@ Cada caso dura un minuto y empieza con `registro cero`. `aviso` lee unas 60 000 
 
 ## P2 · Inversión de prioridad
 
+### ¿Qué se construye?
+
+El componente `inversion` crea tres tareas fijadas al núcleo 1: `inv_baja` (prioridad 1), `inv_media` (2) e `inv_alta` (3). La baja y la alta comparten un recurso de prueba protegido por un cerrojo, y la media no lo usa. Hay dos cerrojos, un semáforo binario y un mutex, creados al arrancar antes que las tareas. Cada prueba usa el que se elige en la consola:
+
+```
+inversion semaforo|mutex [<baja_ms> <media_ms>]
+```
+
+Las tres tareas existen desde el arranque y esperan una notificación. El orden de la prueba lo encadenan los avisos, no ningún tiempo:
+
+1. La consola escribe los parámetros y avisa a la baja.
+2. La baja toma el cerrojo y avisa a la alta. La alta, con más prioridad y en el mismo núcleo, se ejecuta enseguida: anota el instante, pide el cerrojo y se bloquea.
+3. La baja lee su prioridad con `uxTaskPriorityGet(NULL)` y avisa a la media.
+4. La baja hace su trabajo, devuelve el cerrojo y vuelve a leer su prioridad. La alta toma el cerrojo y anota su espera. La media calcula y anota cuándo empieza y termina.
+5. Cada tarea da un semáforo contador `fin` al terminar, y la consola escribe el resultado cuando lo ha tomado tres veces.
+
+El trabajo de la baja y el cálculo de la media son tiempo de procesador propio. Usan la unidad de la carga del Taller 2, exportada como `carga_trabajar_ms()`: una espera activa que solo cuenta el tiempo en que la tarea se ejecuta. Lo que la interrumpen otras tareas se suma a su duración. Durante la prueba, las tres tareas no escriben nada: anotan, y la consola lo escribe todo al final.
+
+### Decisiones tomadas
+
+- **Núcleo 1, con prioridades 1, 2 y 3.** El núcleo 0 no sirve. En él están `carga_a` y `carga_b`, con prioridades 2 y 3 y ráfagas de 20 ms, y `Tmr Svc`, con prioridad 1, que `sdkconfig.defaults` fija a ese núcleo. Esas tareas se meterían en la prueba, y con la carga en inanición las tres tareas no llegarían a ejecutarse. En el núcleo 1 ninguna otra tarea que pueda ejecutarse en él tiene prioridad entre 1 y 3. Las demás tareas propias que pueden ejecutarse en él (`aviso`, `informe_carga`, `medida_tempo`, y `consola`, `salida` y `pulsador`, sin afinidad) tienen prioridad 4 o más y se ejecutan solo un momento cada vez. Por eso `aviso` se puso en la P1 con prioridad 4.
+- **El trabajo, en unidades de procesador.** Si la baja trabajara «hasta que pasen 50 ms de reloj», terminaría a la misma hora aunque la media la interrumpiera, y la espera de la alta no crecería con el semáforo. Con tiempo propio, la interrupción se suma.
+- **Duraciones de 1 a 500 ms.** Mientras dura la prueba no se ejecuta `IDLE1`, y el *watchdog* de tareas, que vigila las tareas inactivas de los dos núcleos, avisa a los 5 s. Con dos duraciones de 500 ms como máximo, la prueba dura menos de 1 s.
+- **Plazo de la alta: el trabajo de la baja más el cálculo de la media, más 100 ms.** Es el peor caso, el del semáforo, con margen. El resultado dice si el plazo ha vencido.
+- **El resultado no lleva cerrojo.** Cada campo lo escribe una sola tarea, y la consola lo lee después de tomar `fin` tres veces, así que el semáforo ordena los accesos.
+
+### ¿Qué se debería ver?
+
+Con la baja trabajando 50 ms:
+
+| Prueba | Cerrojo | Prioridad de la baja (durante / después) | Espera de la alta | Tarea media, desde que la alta pide |
+| --- | --- | --- | --- | --- |
+| (Tarea) Media de 100 ms | Semáforo | 1 / 1 | ≈ 50 + 100 = 150 ms | de ≈ 0 a ≈ 100 ms |
+| Media de 100 ms | Mutex | **3** / 1 | ≈ 50 ms | de ≈ 50 a ≈ 150 ms |
+| Media de 200 ms | Semáforo | 1 / 1 | ≈ 250 ms: crece con la media | de ≈ 0 a ≈ 200 ms |
+| Media de 200 ms | Mutex | **3** / 1 | ≈ 50 ms: no cambia | de ≈ 50 a ≈ 250 ms |
+
+Con el semáforo no hay herencia. La media, con más prioridad que la baja, se ejecuta en cuanto la baja la avisa y hace todo su cálculo mientras la baja tiene el cerrojo. La alta espera el trabajo de la baja y además el cálculo de una tarea que ni siquiera usa el recurso: eso es la inversión de prioridad. Con el mutex, al bloquearse la alta, la baja hereda su prioridad 3. La media, con 2, ya no puede quitarle el procesador. La alta espera solo el trabajo de la baja, y la media calcula después.
+
+La herencia no elimina la espera de la alta mientras la baja usa el recurso: la acota a la sección crítica de la baja. Sobre las cifras se suman unas decenas de microsegundos por las tareas de más prioridad del núcleo 1.
+
+### Resultado observado en placa
+
+*Pendiente: tres pruebas con cada cerrojo con `inversion semaforo 50 100` e `inversion mutex 50 100`, y una con cada cerrojo con la media a 200 ms. Las salidas van en `resultados/p2_*.txt`.*
+
 
 ## P3 · De la rutina de interrupción a la tarea
 
@@ -126,6 +174,8 @@ La configuración del proyecto es accesible desde Visual Studio Code escribiendo
 | --- | --- | --- |
 | `T3_PERIODO_AVISO_MS` | 97 | Periodo de la tarea `aviso` (P1) |
 | `T3_UMBRAL_DECIMAS_C` | 250 | Umbral del aviso, en décimas de °C: 250 = 25,0 °C (P1) |
+| `T3_INVERSION_TRABAJO_BAJA_MS` | 50 | Trabajo de la baja con el cerrojo, si el comando `inversion` no lo da (P2) |
+| `T3_INVERSION_CALCULO_MEDIA_MS` | 100 | Cálculo de la media, si el comando `inversion` no lo da (P2) |
 |  |  |  |
 |  |  |  |
 |  |  |  |
@@ -153,7 +203,8 @@ T3_Pena/
 └── components/
     ├── registro/           P1: la última medida, protegida con un mutex
     ├── aviso/              P1: tarea de aviso por umbral de temperatura
-    ├── carga/              del Taller 2
+    ├── inversion/          P2: las tres tareas de la prueba de inversión
+    ├── carga/              del Taller 2; exporta su unidad de trabajo para P2
     ├── muestreo/           del Taller 2
     ├── medida/             del Taller 2
     ├── salida_modulada/    del Taller 2

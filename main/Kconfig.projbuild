@@ -57,6 +57,25 @@ menu "Taller 3 - Concurrencia"
                 Numero de intervalos entre activaciones que resume cada
                 medida, en P2 y en P4.
 
+        config T3_INVERSION_TRABAJO_BAJA_MS
+            int "Prueba de inversion: trabajo de la baja con el cerrojo (ms)"
+            range 1 500
+            default 50
+            help
+                Milisegundos de procesador propio que trabaja la tarea baja
+                con el cerrojo tomado, si el comando 'inversion' no los da.
+                El limite es el del comando: mientras dura la prueba no se
+                ejecuta la tarea inactiva del nucleo, y el watchdog de tareas
+                avisa a los 5 s.
+
+        config T3_INVERSION_CALCULO_MEDIA_MS
+            int "Prueba de inversion: calculo de la media (ms)"
+            range 1 500
+            default 100
+            help
+                Milisegundos de procesador propio que calcula la tarea media,
+                si el comando 'inversion' no los da.
+
     endmenu
 
     menu "P3 - De la rutina de interrupción a la tarea"

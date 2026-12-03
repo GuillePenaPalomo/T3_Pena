@@ -27,6 +27,7 @@
 #include "muestreo.h"
 #include "registro.h"
 #include "aviso.h"
+#include "inversion.h"
 #include "salida_modulada.h"
 #include "temporizadores.h"
 
@@ -114,6 +115,17 @@ void app_main(void)
         .pila = PILA_AVISO,
     };
     comprobar("aviso", aviso_iniciar(&aviso));
+
+    /* P2. Las tres tareas de la prueba de inversión, en un mismo núcleo.
+     * Esperan a que la consola lance una prueba. */
+    const inversion_config_t inversion = {
+        .nucleo = NUCLEO_INVERSION,
+        .prio_baja = PRIO_INV_BAJA,
+        .prio_media = PRIO_INV_MEDIA,
+        .prio_alta = PRIO_INV_ALTA,
+        .pila = PILA_INVERSION,
+    };
+    comprobar("inversion", inversion_iniciar(&inversion));
 
     /* P3. La salida antes que el pulsador, que le manda las pulsaciones. */
     const salida_modulada_config_t salida = {

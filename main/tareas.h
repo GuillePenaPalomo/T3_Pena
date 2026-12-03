@@ -80,6 +80,19 @@
 #define NUCLEO_AVISO          NUCLEO_OBSERVACION
 #define PILA_AVISO            3072
 
+/* Inversión de prioridad (P2): tres tareas en un mismo núcleo, que solo se
+ * ejecutan durante una prueba lanzada desde la consola. Van en el núcleo 1
+ * porque en el 0 están la carga (2 y 3, con ráfagas de 20 ms) y la tarea de
+ * servicio de los temporizadores (1). En el 1, ninguna otra tarea que pueda
+ * ejecutarse en él tiene prioridad entre 1 y 3, y todas las demás tareas
+ * propias que pueden ejecutarse allí tienen 4 o más y se ejecutan solo un
+ * momento cada vez (aviso, informe_carga, medida_tempo y las sin afinidad). */
+#define NUCLEO_INVERSION      NUCLEO_OBSERVACION
+#define PRIO_INV_BAJA         1
+#define PRIO_INV_MEDIA        2
+#define PRIO_INV_ALTA         3
+#define PILA_INVERSION        3072
+
 /* Carga (P1): cálculo de fondo, sin plazo. Por encima de la tarea inactiva y
  * de la de servicio de los temporizadores (1), como pide P4, y por debajo de
  * todas las demás. En inanición, carga_b sube a PRIO_CARGA_INANICION y deja
