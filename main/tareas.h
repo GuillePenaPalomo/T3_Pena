@@ -35,9 +35,16 @@
 
 /* Pulsador (P3): confirma una pulsación unas decenas de milisegundos después
  * del flanco. Es el plazo más corto de las tareas propias. Valor del
- * Taller 1. */
+ * Taller 1.
+ *
+ * Va fijada al núcleo 0 porque su rutina de interrupción se ejecuta en él:
+ * se instala desde app_main, que se ejecuta en el núcleo 0. En el otro
+ * núcleo, a la latencia se sumaría el aviso de un núcleo a otro. Con 6 tiene
+ * más prioridad que todas las demás tareas propias que pueden ejecutarse en
+ * el núcleo 0: muestreo (5), consola y salida (4, sin afinidad) y la carga,
+ * también en inanición (3). */
 #define PRIO_PULSADOR         6
-#define NUCLEO_PULSADOR       SIN_AFINIDAD
+#define NUCLEO_PULSADOR       NUCLEO_CARGA
 #define PILA_PULSADOR         3072
 
 /* Muestreo del sensor (P2): el instante de cada muestra tiene que llegar a

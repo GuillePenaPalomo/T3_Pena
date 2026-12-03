@@ -15,7 +15,7 @@ Este repositorio reúne en un solo proyecto de ESP-IDF las cuatro prácticas del
 | --- | --- | --- |
 | P1 · Recurso compartido con mutex | `registro`, `aviso` | La última medida del sensor en un registro protegido con un mutex con plazo, y una tarea que avisa cuando la temperatura cruza un umbral |
 | P2 · Inversión de prioridad | `inversion` | Tres tareas en el núcleo 1 que miden la espera de la alta con un semáforo binario y con un mutex como cerrojo |
-| P3 · De la rutina de interrupción a la tarea | `` |  |
+| P3 · De la rutina de interrupción a la tarea | `pulsador` | La rutina avisa a la tarea con un semáforo binario; latencia de respuesta y contador de flancos |
 | P4 · Colas | `` |  |
 | Integración | `consola`, `main/comandos.c` | Un comando por prueba, la lista de tareas y el reparto del procesador |
 
@@ -50,7 +50,7 @@ La prioridad, el núcleo y la pila de cada tarea están en `main/tareas.h`, que 
 
 | Tarea | Prioridad | Activación | Núcleo | Pila (bytes) | Marca de agua (bytes) | Razón de la prioridad |
 | --- | --- | --- | --- | --- | --- | --- |
-| `pulsador` | 6 | Flanco del pulsador | Sin afinidad | 3072 | 1904 | Confirma la pulsación unas decenas de milisegundos después del flanco: el plazo más corto |
+| `pulsador` | 6 | Aviso de la rutina, por un semáforo binario | 0, el de su rutina | 3072 | Pendiente de medir | Confirma la pulsación unas decenas de milisegundos después del flanco: el plazo más corto. Por encima de todas las tareas propias que pueden ejecutarse en el núcleo 0 |
 | `muestreo` | 5 | Periódica, 1000 ms | 0 | 4096 | 2608 | El instante de cada muestra tiene que llegar a su hora, con un margen de pocos milisegundos |
 | `medida_tempo` | 5 | Cada muestra de los temporizadores, cada 10 ms por cada uno | 1 | 3072 | 2232 | Tiene que vaciar su cola antes de que se llene |
 | `salida` | 4 | Orden de cambio del LED | Sin afinidad | 3072 | 1616 | Responde a una persona: unas décimas de segundo |
@@ -161,6 +161,47 @@ La herencia no elimina la espera de la alta mientras la baja usa el recurso: la 
 
 
 ## P3 · De la rutina de interrupción a la tarea
+
+### ¿Qué se construye?
+
+En el Taller 2, la rutina de interrupción del pulsador enviaba el instante de cada flanco por una cola. Ahora avisa a su tarea con un **semáforo binario**, y el instante va aparte, en una variable de 32 bits. Todo está en el componente `pulsador`.
+
+La rutina hace, en este orden:
+
+1. Pone `despertada = pdFALSE` y toma el instante con `esp_timer_get_time()`.
+2. Suma uno al contador de flancos.
+3. Si el semáforo no está disponible (`uxSemaphoreGetCountFromISR() == 0`), guarda el instante y da el semáforo con `xSemaphoreGiveFromISR()`. Si ya está disponible, la tarea todavía no ha recogido el aviso anterior: no toca el instante, que es el de ese aviso.
+4. Al salir, pide el cambio de tarea con `portYIELD_FROM_ISR(despertada)`.
+
+La tarea toma el semáforo sin plazo, porque es un aviso y no un cerrojo. Al volver, lee primero el instante del flanco y después su reloj, y resta. Con el instante del flanco en 64 bits, reconstruido como el reloj menos la latencia, hace el antirrebote de los talleres anteriores.
+
+Comandos:
+
+- `latencia [cero]`: muestras, latencia mínima, media y máxima desde la última puesta a cero.
+- `flancos [cero]`: flancos que ha contado la rutina, rebotes incluidos, junto a las pulsaciones.
+
+### Decisiones tomadas
+
+- **La tarea va en el núcleo 0, con prioridad 6.** La rutina se ejecuta en el núcleo desde el que se configura la interrupción, y `pulsador_iniciar()` se llama desde `app_main`, que se ejecuta en el núcleo 0. Si la tarea estuviera en el otro núcleo, a la latencia se sumaría el aviso entre núcleos. Con prioridad 6 queda por encima de todas las demás tareas propias que pueden ejecutarse en el núcleo 0: `muestreo` (5), `consola` y `salida` (4, sin afinidad) y la carga, también en inanición (3).
+- **El instante del flanco, en 32 bits.** Lo escribe la rutina y lo lee la tarea. Un dato de 32 bits se escribe y se lee con una sola instrucción y no se puede leer a medias, como uno de 64. La resta sin signo de dos instantes de 32 bits es correcta mientras entre ellos pasen menos de 71 minutos.
+- **Primero el instante, después el reloj.** En cuanto la tarea toma el semáforo, este deja de estar disponible, y un rebote podría reescribir el instante con uno posterior a un reloj ya leído. La latencia saldría enorme.
+- **Los avisos que encuentran la tarea ocupada no se cuentan.** Antes de tomar el semáforo, la tarea mira si ya está disponible con `uxSemaphoreGetCount()`. Si lo está, el aviso llegó mientras atendía el anterior, por ejemplo durante la confirmación del nivel, y lo que tarde no es latencia de respuesta.
+- **El contador de flancos tiene un solo escritor.** Solo la rutina incrementa `flancos`. La consola no lo pone a cero: guarda su valor en `base_flancos`, que solo escribe ella, y da la diferencia. Si la consola pusiera `flancos` a 0, un flanco que la rutina sumara entre la lectura y la puesta a cero se borraría sin haberse leído. Con un solo escritor por variable no hay carrera. Las dos variables son de 32 bits, así que cada lectura y cada escritura es una sola instrucción. Es el mismo patrón que ya usaba el contador de pulsaciones.
+- **La estadística de latencia, en una sección crítica.** Son cuatro palabras (muestras, mínima, máxima y suma) que se leen juntas y que tienen dos escritores: la tarea, que anota cada muestra, y la consola, que las pone a cero. Van en una sección crítica corta con su *spinlock* (`taskENTER_CRITICAL(&cerrojo_lat)`), porque la consola puede estar ejecutándose en el otro núcleo. Dentro solo se copia o se actualiza, y la media se calcula fuera.
+
+### ¿Qué se debería ver?
+
+| Prueba | Comandos | Se espera |
+| --- | --- | --- |
+| 7 · Latencia | `latencia cero`, diez pulsaciones, `latencia` | Unos pocos microsegundos, muy por debajo del *tick* de 1000 µs: la rutina pide el cambio de tarea al salir, y la tarea está en el núcleo de su rutina con la prioridad más alta de las propias |
+| 8 · Con la carga en inanición | `carga inanicion`, `latencia cero`, diez pulsaciones, `latencia`, `carga parada` | Prácticamente la misma: la carga en inanición tiene prioridad 3, y la tarea del pulsador, 6, así que le quita el procesador en cuanto despierta |
+| 9 · Flancos y pulsaciones | `flancos`, `flancos cero`, `flancos` | Al menos un flanco por pulsación, con el contador de pulsaciones contando una por pulsación. Tras la puesta a cero, 0, y el programa sigue funcionando |
+
+Si se quitara `portYIELD_FROM_ISR()`, la tarea no se ejecutaría hasta el siguiente *tick*, y las latencias se repartirían entre 0 y 1 ms.
+
+### Resultado observado en placa
+
+*Pendiente: salidas de `latencia` sin carga y con la carga en inanición, y de `flancos`, en `resultados/p3_*.txt`.*
 
 
 ## P4 · Colas

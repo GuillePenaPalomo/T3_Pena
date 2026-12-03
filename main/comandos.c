@@ -374,6 +374,44 @@ static int cmd_contador(int argc, char **argv)
     return 0;
 }
 
+/* P3. Latencia de respuesta del pulsador: desde que la rutina anota el
+ * flanco hasta que la tarea vuelve de tomar el semáforo. */
+static int cmd_latencia(int argc, char **argv)
+{
+    if (argc == 2 && strcmp(argv[1], "cero") == 0) {
+        pulsador_latencia_a_cero();
+    } else if (argc != 1) {
+        printf("uso: latencia [cero]\n");
+        return 1;
+    }
+    pulsador_latencia_t l;
+    pulsador_latencia(&l);
+    if (l.muestras == 0) {
+        printf("latencia: sin muestras desde la ultima puesta a cero\n");
+    } else {
+        printf("latencia: %lu muestras, minima %lu us, media %lu us, maxima %lu us "
+               "(tick: %d us)\n",
+               (unsigned long)l.muestras, (unsigned long)l.minima_us,
+               (unsigned long)l.media_us, (unsigned long)l.maxima_us,
+               1000000 / configTICK_RATE_HZ);
+    }
+    return 0;
+}
+
+/* P3. Flancos que ha contado la rutina, rebotes incluidos. */
+static int cmd_flancos(int argc, char **argv)
+{
+    if (argc == 2 && strcmp(argv[1], "cero") == 0) {
+        pulsador_flancos_a_cero();
+    } else if (argc != 1) {
+        printf("uso: flancos [cero]\n");
+        return 1;
+    }
+    printf("flancos: %lu (pulsaciones: %lu)\n", (unsigned long)pulsador_flancos(),
+           (unsigned long)pulsador_contador());
+    return 0;
+}
+
 /* Ajusta el nivel de trazas de una etiqueta, para silenciar un módulo sin
  * tocar el código. No se puede subir por encima del nivel con que se compiló
  * el proyecto, que por omisión es INFO. Las etiquetas son las del TAG de cada
@@ -412,6 +450,8 @@ const consola_comando_t comandos_taller[] = {
     { "temporizadores", "",                       "periodo y jitter de los temporizadores (P4)", cmd_temporizadores },
     { "tareas",         "",                       "lista de tareas, reparto y pilas",        cmd_tareas },
     { "contador",       "[cero]",                 "consulta o pone a cero las pulsaciones",  cmd_contador },
+    { "latencia",       "[cero]",                 "latencia del pulsador, de la rutina a la tarea (P3)", cmd_latencia },
+    { "flancos",        "[cero]",                 "flancos que ha contado la rutina del pulsador (P3)",  cmd_flancos },
     { "trazas",         "<etiqueta> <nivel>",     "nivel de trazas de un modulo",            cmd_trazas },
 };
 
