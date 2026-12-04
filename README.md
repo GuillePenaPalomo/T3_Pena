@@ -19,6 +19,24 @@ Este repositorio reúne en un solo proyecto de ESP-IDF las cuatro prácticas del
 | P4 · Colas | `guardiana` | Una tarea guardiana, la única que escribe los sucesos del sensor y del pulsador, que le llegan por una cola |
 | Integración | `consola`, `main/comandos.c` | Un comando por prueba, la lista de tareas y el reparto del procesador |
 
+## Índice
+
+- [Hardware](#hardware)
+  - [Tabla de pines](#tabla-de-pines)
+- [Tabla de tareas](#tabla-de-tareas)
+- [Tabla de recursos y mecanismos](#tabla-de-recursos-y-mecanismos)
+- [Compilar, grabar y monitorizar](#compilar-grabar-y-monitorizar)
+- [P1 · Recurso compartido con mutex](#p1--recurso-compartido-con-mutex)
+- [P2 · Inversión de prioridad](#p2--inversión-de-prioridad)
+- [P3 · De la rutina de interrupción a la tarea](#p3--de-la-rutina-de-interrupción-a-la-tarea)
+- [P4 · Colas](#p4--colas)
+- [Comandos de la consola](#comandos-de-la-consola)
+- [Configuración](#configuración)
+- [Estructura](#estructura)
+- [Fuentes](#fuentes)
+
+Cada práctica tiene los mismos apartados: qué se construye, las decisiones tomadas, qué se debería ver y el resultado observado en placa.
+
 ## Hardware
 
 El del Taller 1, sin cambios:
@@ -297,6 +315,30 @@ En la lista de tareas, la guardiana sale en el núcleo 0, con prioridad 4 y esta
 
 *Pendiente: salida del comando `cola` tras un minuto con pulsaciones, en `resultados/p4_*.txt`.*
 
+## Comandos de la consola
+
+La consola lee los comandos por la UART, a 115 200 baudios. `ayuda` escribe esta misma lista en el monitor. Los parámetros entre corchetes son opcionales, y `a|b` quiere decir una de las dos formas.
+
+| Comando | Sintaxis | Qué hace | Práctica |
+| --- | --- | --- | --- |
+| `ayuda` | `ayuda` | Lista de comandos | — |
+| `estado` | `estado` | Resumen de todos los módulos, con la última medida del sensor leída del registro. Marca `MEZCLADA` si la copia mezcla dos medidas | P1 |
+| `registro` | `registro` | Escribe el modo (con o sin mutex), la espera entre campos y las cuentas: lecturas, mezcladas y plazos vencidos de escritura y de lectura | P1 |
+| | `registro cero` | Pone las cuentas a cero, al empezar cada caso de prueba | P1 |
+| | `registro espera <ms>` | Espera entre campos al escribir, de 0 a 200 ms | P1 |
+| | `registro mutex si\|no` | Pone o quita el mutex del registro | P1 |
+| `inversion` | `inversion semaforo\|mutex [<baja_ms> <media_ms>]` | Lanza una prueba de inversión con el cerrojo elegido. Las duraciones van de 1 a 500 ms; sin ellas, 50 y 100 ms. Escribe la prioridad de la baja durante y después, la espera de la alta, cuánto tuvo la baja el cerrojo, y cuándo empezó y terminó la media | P2 |
+| `latencia` | `latencia [cero]` | Latencia del pulsador, de la rutina a la tarea: muestras, mínima, media y máxima en µs, junto al *tick*. Con `cero`, la pone a cero | P3 |
+| `flancos` | `flancos [cero]` | Flancos que ha contado la rutina, rebotes incluidos, junto a las pulsaciones. Con `cero`, los pone a cero | P3 |
+| `cola` | `cola` | Cola de sucesos: longitud, ocupación máxima y actual, envíos y fallidos de cada origen, recibidos, y la comprobación de que cuadran | P4 |
+| `contador` | `contador [cero]` | Pulsaciones válidas. Con `cero`, las pone a cero | Taller 2 |
+| `carga` | `carga [parada\|turnos\|inanicion\|corregida]` | Sin parámetro, el modo y el trabajo acumulado de cada tarea de carga; con él, cambia de modo. P3 la usa para medir la latencia en inanición | Taller 2 |
+| `muestreo` | `muestreo` | Periodo y *jitter* de la tarea del sensor, con el último resumen de cada modo de la carga | Taller 2 |
+| `led` | `led [siguiente\|<0-100>]` | Sin parámetro, el estado de la salida; con él, pasa al modo siguiente o fija el ciclo de trabajo en % | Taller 2 |
+| `periodo` | `periodo <ms>` | Periodo de la alarma y del temporizador software, de 1 a 1000 ms | Taller 2 |
+| `temporizadores` | `temporizadores` | Periodo y *jitter* de los dos temporizadores | Taller 2 |
+| `tareas` | `tareas` | Lista de tareas (`vTaskList`), reparto del procesador desde el arranque, carga de cada núcleo desde la llamada anterior, y pila asignada y marca de agua de cada tarea propia | Integración |
+| `trazas` | `trazas <etiqueta\|*> no\|error\|aviso\|info` | Nivel de trazas de un módulo. Etiquetas: `carga`, `muestreo`, `aviso`, `inversion`, `guardiana`, `salida`, `pulsador`, `temporizadores`, `bme280`, `consola` y `main`; `*` las cambia todas | Integración |
 
 ## Configuración
 
