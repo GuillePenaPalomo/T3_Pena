@@ -28,6 +28,7 @@
 #include "registro.h"
 #include "aviso.h"
 #include "inversion.h"
+#include "guardiana.h"
 #include "salida_modulada.h"
 #include "temporizadores.h"
 
@@ -88,6 +89,16 @@ void app_main(void)
      * que lo leen (aviso y consola): crea su mutex. */
     comprobar("registro", registro_iniciar());
 
+    /* P4. La guardiana, antes que los que le envían sucesos: la tarea del
+     * sensor y la rutina del pulsador. Su cola tiene que existir antes. */
+    const guardiana_config_t guardiana = {
+        .longitud = CONFIG_T3_LONGITUD_COLA_SUCESOS,
+        .prioridad = PRIO_GUARDIANA,
+        .nucleo = NUCLEO_GUARDIANA,
+        .pila = PILA_GUARDIANA,
+    };
+    comprobar("guardiana", guardiana_iniciar(&guardiana));
+
     /* P2. Si el sensor no responde, la tarea periódica arranca igual y mide
      * su periodo sin leer nada. */
     const sensor_bme280_config_t sensor = {
@@ -143,11 +154,6 @@ void app_main(void)
         .pin = PIN_PULSADOR,
         .guarda_ms = CONFIG_T3_VENTANA_ANTIRREBOTE_MS,
         .confirmacion_ms = CONFIG_T3_CONFIRMACION_MS,
-#ifdef CONFIG_T3_TRAZAR_FLANCOS
-        .trazar_flancos = true,
-#else
-        .trazar_flancos = false,
-#endif
         .al_pulsar = al_pulsar,
         .arg = NULL,
         .prioridad = PRIO_PULSADOR,

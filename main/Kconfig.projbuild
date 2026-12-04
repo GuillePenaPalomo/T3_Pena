@@ -97,13 +97,6 @@ menu "Taller 3 - Concurrencia"
                 Cuanto despues del flanco se comprueba que el pin sigue
                 pulsado. Valor del Taller 1.
 
-        config T3_TRAZAR_FLANCOS
-            bool "Trazar el instante de cada flanco del pulsador"
-            default n
-            help
-                Traza cada flanco con su instante y lo que se decide de el,
-                como en el Taller 1.
-
         config T3_LEDC_FRECUENCIA_HZ
             int "Frecuencia de la salida modulada (Hz)"
             range 1 40000000
@@ -134,6 +127,17 @@ menu "Taller 3 - Concurrencia"
             help
                 El mismo para los dos. Se cambia en ejecucion con el comando
                 'periodo' de la consola.
+
+        config T3_LONGITUD_COLA_SUCESOS
+            int "Longitud de la cola de sucesos de la guardiana"
+            range 1 64
+            default 32
+            help
+                Mensajes que caben en la cola hacia la guardiana. Tiene que
+                caber una rafaga de flancos de una pulsacion, mas una medida
+                que coincida con ella: la guardiana saca un mensaje cada vez
+                que termina de escribir una linea, unos 5 ms. Con 1 aparecen
+                envios fallidos de la rutina al pulsar.
 
     endmenu
 

@@ -26,6 +26,7 @@
 #include "sensor_bme280.h"
 #include "registro.h"
 #include "inversion.h"
+#include "guardiana.h"
 #include "temporizadores.h"
 
 /* Lee un entero dentro de un rango. strtol con comprobación del final:
@@ -270,6 +271,7 @@ static const struct {
     { "informe_carga", PILA_INFORME_CARGA },
     { "muestreo",      PILA_MUESTREO },
     { "aviso",         PILA_AVISO },
+    { "guardiana",     PILA_GUARDIANA },
     { "inv_baja",      PILA_INVERSION },
     { "inv_media",     PILA_INVERSION },
     { "inv_alta",      PILA_INVERSION },
@@ -398,6 +400,18 @@ static int cmd_latencia(int argc, char **argv)
     return 0;
 }
 
+/* P4. Cuentas de la cola de sucesos de la guardiana. */
+static int cmd_cola(int argc, char **argv)
+{
+    (void)argv;
+    if (argc != 1) {
+        printf("uso: cola\n");
+        return 1;
+    }
+    guardiana_escribir_cuentas();
+    return 0;
+}
+
 /* P3. Flancos que ha contado la rutina, rebotes incluidos. */
 static int cmd_flancos(int argc, char **argv)
 {
@@ -415,7 +429,7 @@ static int cmd_flancos(int argc, char **argv)
 /* Ajusta el nivel de trazas de una etiqueta, para silenciar un módulo sin
  * tocar el código. No se puede subir por encima del nivel con que se compiló
  * el proyecto, que por omisión es INFO. Las etiquetas son las del TAG de cada
- * fichero: carga, muestreo, aviso, inversion, salida, pulsador, temporizadores, bme280,
+ * fichero: carga, muestreo, aviso, inversion, guardiana, salida, pulsador, temporizadores, bme280,
  * consola y main. */
 static int cmd_trazas(int argc, char **argv)
 {
@@ -451,7 +465,8 @@ const consola_comando_t comandos_taller[] = {
     { "tareas",         "",                       "lista de tareas, reparto y pilas",        cmd_tareas },
     { "contador",       "[cero]",                 "consulta o pone a cero las pulsaciones",  cmd_contador },
     { "latencia",       "[cero]",                 "latencia del pulsador, de la rutina a la tarea (P3)", cmd_latencia },
-    { "flancos",        "[cero]",                 "flancos que ha contado la rutina del pulsador (P3)",  cmd_flancos },
+    { "cola",           "",                       "envios, fallidos y ocupacion de la cola de sucesos (P4)", cmd_cola },
+    { "flancos",        "[cero]",                "flancos que ha contado la rutina del pulsador (P3)",  cmd_flancos },
     { "trazas",         "<etiqueta> <nivel>",     "nivel de trazas de un modulo",            cmd_trazas },
 };
 

@@ -12,6 +12,11 @@
  * rutina anota el flanco hasta que la tarea vuelve de tomar el semáforo, y
  * la rutina cuenta los flancos.
  *
+ * Cambios para el Taller 3 (P4): la rutina envía además cada flanco a la
+ * guardiana por su cola, con la misma variable «despertada» que el semáforo.
+ * La guardiana es la única que escribe los flancos: el pulsador ya no los
+ * traza.
+ *
  * Hardware: pulsador entre el pin y masa, con su resistencia de pull-up
  * externa a 3V3 montada en la protoboard. En reposo el pin lee 1 y pulsado
  * lee 0: el pulsador es activo a nivel bajo. Las resistencias internas se
@@ -41,6 +46,8 @@
 #include "freertos/semphr.h"
 #include "esp_timer.h"
 #include "esp_log.h"
+
+#include "guardiana.h"
 
 static const char *TAG = "pulsador";
 
@@ -126,17 +133,28 @@ static void IRAM_ATTR isr_pulsador(void *arg)
 {
     (void)arg;
     BaseType_t despertada = pdFALSE;                /* Una sola vez, al principio */
-    const uint32_t ahora = (uint32_t)esp_timer_get_time();
-    flancos++;
+    const int64_t ahora = esp_timer_get_time();     /* Se toma una sola vez */
+    const uint32_t numero = ++flancos;
 
     if (uxSemaphoreGetCountFromISR(aviso) == 0) {
         /* No hay aviso pendiente: la tarea ya recogió el anterior. Este
-         * flanco es un aviso nuevo, con su instante. */
-        flanco_us = ahora;
+         * flanco es un aviso nuevo, con su instante en 32 bits. */
+        flanco_us = (uint32_t)ahora;
         xSemaphoreGiveFromISR(aviso, &despertada);
     }
     /* Si hay un aviso pendiente, la tarea aún no ha leído su instante: no
      * se toca. Este flanco es un rebote de la misma ráfaga. */
+
+    /* P4: el suceso del flanco, a la guardiana. Con la MISMA variable
+     * «despertada»: las funciones FromISR solo la ponen a pdTRUE, así que al
+     * final dice si alguna de las dos llamadas despertó a una tarea de más
+     * prioridad. Si no cabe en la cola, se descarta y se cuenta. */
+    const suceso_t s = {
+        .instante_us = ahora,
+        .tipo = SUCESO_FLANCO,
+        .numero = numero,
+    };
+    guardiana_enviar_desde_isr(&s, &despertada);
 
     portYIELD_FROM_ISR(despertada);                 /* Una sola vez, al final */
 }
@@ -179,26 +197,22 @@ static void tarea_pulsador(void *arg)
             anotar_latencia(latencia_us);
         }
 
-        char marca;
-        if (e_us - ultimo_us < guarda_us) {
-            marca = '.';                    /* Rebote: dentro de la guarda */
-        } else {
+        /* Un flanco dentro de la guarda es un rebote y se descarta. Cada
+         * flanco ya lo escribe la guardiana (P4): aquí no se traza. */
+        bool pulsacion = false;
+        if (e_us - ultimo_us >= guarda_us) {
             /* El instante se anota aunque la confirmación lo rechace: así la
              * guarda empieza a contar en él y el resto de la ráfaga se
-             * descarta como rebote. */
+             * descarta como rebote. Si el pin ya no está pulsado, era el
+             * rebote de la suelta. */
             ultimo_us = e_us;
             if (sigue_pulsado(e_us + confirmacion_us)) {
-                marca = '*';                /* Pulsación nueva             */
+                pulsacion = true;           /* Pulsación nueva */
                 contador++;
-            } else {
-                marca = 'x';                /* Suelta: el pin ya no está pulsado */
             }
         }
 
-        if (cfg.trazar_flancos) {
-            ESP_LOGI(TAG, "flanco t=%lld us  %c", e_us, marca);
-        }
-        if (marca == '*') {
+        if (pulsacion) {
             ESP_LOGI(TAG, "pulsacion %lu", (unsigned long)cuenta());
             if (cfg.al_pulsar != NULL) {
                 cfg.al_pulsar(cfg.arg);
@@ -253,9 +267,8 @@ esp_err_t pulsador_iniciar(const pulsador_config_t *config)
         return err;
     }
 
-    ESP_LOGI(TAG, "pulsador en GPIO%d, guarda %lu ms, confirmacion a %lu ms%s", cfg.pin,
-             (unsigned long)cfg.guarda_ms, (unsigned long)cfg.confirmacion_ms,
-             cfg.trazar_flancos ? ", trazando flancos" : "");
+    ESP_LOGI(TAG, "pulsador en GPIO%d, guarda %lu ms, confirmacion a %lu ms", cfg.pin,
+             (unsigned long)cfg.guarda_ms, (unsigned long)cfg.confirmacion_ms);
     return ESP_OK;
 }
 

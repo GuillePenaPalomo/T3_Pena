@@ -12,6 +12,8 @@
  *
  * Cambios para el Taller 3 (P3): la rutina avisa a la tarea con un semáforo
  * binario en lugar de una cola, y la tarea mide la latencia de respuesta.
+ * (P4): la rutina envía cada flanco a la guardiana, que es quien lo escribe;
+ * el pulsador ya no traza los flancos.
  */
 #pragma once
 
@@ -30,7 +32,6 @@ typedef struct {
     gpio_num_t pin;            /* Pulsador entre el pin y masa, pull-up externa  */
     uint32_t guarda_ms;        /* Tiempo de guarda tras un flanco aceptado        */
     uint32_t confirmacion_ms;  /* Cuánto después del flanco se confirma el nivel  */
-    bool trazar_flancos;       /* Traza cada flanco y lo que se decide de él      */
     pulsador_funcion_t al_pulsar;  /* NULL: solo cuenta                          */
     void *arg;                 /* Argumento de al_pulsar                          */
     UBaseType_t prioridad;

@@ -87,6 +87,17 @@
 #define NUCLEO_AVISO          NUCLEO_OBSERVACION
 #define PILA_AVISO            3072
 
+/* Guardiana de los sucesos (P4): la única que escribe cada medida y cada
+ * flanco. Tiene que seguir escribiendo con la carga en inanición: con 4 está
+ * por encima de la carga en ese modo (3). Va en el núcleo 0 y por debajo de
+ * quienes le envían desde ese núcleo, muestreo (5) y la tarea del pulsador
+ * (6) con su rutina, así que no retrasa el periodo del sensor ni la latencia
+ * de P3. No va en el núcleo 1 porque cada línea, unos 5 ms, se metería en
+ * las pruebas de P2. Más pila: escribe con printf y coma flotante. */
+#define PRIO_GUARDIANA        4
+#define NUCLEO_GUARDIANA      NUCLEO_CARGA
+#define PILA_GUARDIANA        4096
+
 /* Inversión de prioridad (P2): tres tareas en un mismo núcleo, que solo se
  * ejecutan durante una prueba lanzada desde la consola. Van en el núcleo 1
  * porque en el 0 están la carga (2 y 3, con ráfagas de 20 ms) y la tarea de

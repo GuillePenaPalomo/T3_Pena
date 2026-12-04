@@ -20,6 +20,10 @@
  * «registro», que la protege con un mutex. Si vence el plazo del mutex, la
  * medida se pierde y la siguiente activación guarda la siguiente; el
  * registro lo cuenta como plazo vencido de escritura.
+ *
+ * Los sucesos (Taller 3, P4). Cada medida, o cada lectura fallida, se envía
+ * a la guardiana por su cola, con plazo 0, y la guardiana la escribe. Esta
+ * tarea no escribe sus medidas.
  */
 #include "muestreo.h"
 
@@ -34,6 +38,7 @@
 #include "carga.h"
 #include "sensor_bme280.h"
 #include "registro.h"
+#include "guardiana.h"
 
 static const char *TAG = "muestreo";
 
@@ -76,9 +81,28 @@ static void tarea_muestreo(void *arg)
             sensor_bme280_medida_t m;
             if (sensor_bme280_medir(&m) != ESP_OK) {
                 lecturas_fallidas++;            /* Fallo del sensor */
+                /* P4: el suceso, a la guardiana. Sin dato medido, el
+                 * instante es el de ahora. */
+                const suceso_t s = {
+                    .instante_us = esp_timer_get_time(),
+                    .tipo = SUCESO_LECTURA_FALLIDA,
+                    .numero = lecturas_fallidas,
+                };
+                guardiana_enviar(&s);
             } else {
                 /* Un plazo vencido ya lo cuenta el registro. */
                 (void)registro_escribir(&m);
+                /* P4: el suceso, a la guardiana, con el instante que tomó el
+                 * sensor al medir. Plazo 0: si la cola está llena, se pierde
+                 * la línea y se cuenta, pero la medida ya está en el
+                 * registro. */
+                const suceso_t s = {
+                    .instante_us = m.instante_us,
+                    .tipo = SUCESO_MEDIDA,
+                    .numero = m.numero,
+                    .temperatura_c = m.temperatura_c,
+                };
+                guardiana_enviar(&s);
             }
         }
     }

@@ -16,7 +16,7 @@ Este repositorio reúne en un solo proyecto de ESP-IDF las cuatro prácticas del
 | P1 · Recurso compartido con mutex | `registro`, `aviso` | La última medida del sensor en un registro protegido con un mutex con plazo, y una tarea que avisa cuando la temperatura cruza un umbral |
 | P2 · Inversión de prioridad | `inversion` | Tres tareas en el núcleo 1 que miden la espera de la alta con un semáforo binario y con un mutex como cerrojo |
 | P3 · De la rutina de interrupción a la tarea | `pulsador` | La rutina avisa a la tarea con un semáforo binario; latencia de respuesta y contador de flancos |
-| P4 · Colas | `` |  |
+| P4 · Colas | `guardiana` | Una tarea guardiana, la única que escribe los sucesos del sensor y del pulsador, que le llegan por una cola |
 | Integración | `consola`, `main/comandos.c` | Un comando por prueba, la lista de tareas y el reparto del procesador |
 
 ## Hardware
@@ -56,6 +56,7 @@ La prioridad, el núcleo y la pila de cada tarea están en `main/tareas.h`, que 
 | `salida` | 4 | Orden de cambio del LED | Sin afinidad | 3072 | 1616 | Responde a una persona: unas décimas de segundo |
 | `consola` | 4 | Línea tecleada | Sin afinidad, hasta que usa la coma flotante (véase «La lista de tareas») | 4096 | 2416 | Responde a una persona. Por encima de la carga en inanición |
 | `aviso` | 4 | Periódica, 97 ms | 1 | 3072 | Pendiente de medir | Avisa a una persona: unas décimas de segundo. Deja libres las prioridades 1 a 3 del núcleo 1 para la P2 |
+| `guardiana` | 4 | Cada mensaje de la cola de sucesos | 0 | 4096 | Pendiente de medir | Escribe a la velocidad de la consola. Por encima de la carga en inanición, para seguir escribiendo, y por debajo de quienes le envían desde el núcleo 0 (P4) |
 | `informe_carga` | 4 | Periódica, 1000 ms | 1 | 3072 | 1656 | Una línea por segundo; por encima de la carga en inanición |
 | `inv_alta` | 3 | Aviso de `inv_baja`, en cada prueba | 1 | 3072 | Pendiente de medir | Alta de la prueba de inversión (P2) |
 | `inv_media` | 2 | Aviso de `inv_baja`, en cada prueba | 1 | 3072 | Pendiente de medir | Media de la prueba de inversión (P2) |
@@ -66,6 +67,34 @@ En esta lista de tareas se pueden añadir algunas propias del sistema: `ipc0` e 
 
 > [!NOTE]
 > La marca de agua es el mínimo de pila expresado en bytes que le ha quedado libre a la tarea. Se mide con `uxTaskGetStackHighWaterMark()` en el comando `tareas` con todo el programa en marcha. El valor medido con la marca de agua es el resultado de una prueba en la placa y no un valor garantizado: puede bajar algo. Por esta razón se deja un margen amplio en cada pila.
+
+## Tabla de recursos y mecanismos
+
+Una fila por cada dato que se comparte o mensaje que se pasa entre tareas, o entre una tarea y una rutina de interrupción, incluido lo que viene del Taller 2.
+
+| Qué es | Escribe o envía | Lee o recibe | Mecanismo | Por qué | Plazo |
+| --- | --- | --- | --- | --- | --- |
+| Registro de la última medida: 4 campos con su número de medida (P1) | `muestreo` | `aviso`, consola (`estado`) | Mutex dentro de `registro_escribir()` y `registro_leer()` | Varios campos que tienen que leerse de la misma medida; un mutex con plazo deja a quien espera bloqueado, sin gastar procesador, y tiene herencia de prioridad | 10 ms. Si vence, la escritura pierde esa medida y el lector lo intenta en su vuelta siguiente |
+| Modo de prueba del registro: `con_mutex`, `espera_ms` (P1) | Consola | `muestreo`, `aviso`, consola | Un solo escritor | Palabras de 32 bits o menos. Cada operación copia el modo al empezar | — |
+| Cuentas del registro: lecturas, mezcladas, plazos vencidos (P1) | `muestreo`, `aviso`, consola | Consola | `atomic_uint_fast32_t` | Varios escritores: un `++` normal perdería incrementos | — |
+| Cerrojo de la prueba de inversión: semáforo binario o mutex (P2) | `inv_baja`, `inv_alta` | `inv_baja`, `inv_alta` | El que se elige en la consola | Es lo que se mide: la herencia de prioridad solo la tiene el mutex | `inv_alta`: trabajo de la baja + cálculo de la media + 100 ms |
+| Parámetros de la prueba de inversión (P2) | Consola | Las tres tareas | Notificación de tarea después de escribirlos | El aviso ordena los accesos: las tareas leen después de recibirlo | — |
+| Resultado de la prueba de inversión (P2) | Cada campo, una sola tarea | Consola | Semáforo contador `fin`, que la consola toma tres veces | La consola lee cuando las tres han terminado | Baja + media + 1100 ms |
+| Aviso de flanco, de la rutina a la tarea del pulsador (P3) | Rutina del pulsador | Tarea `pulsador` | Semáforo binario | Es un aviso sin datos; un semáforo binario guarda un solo aviso pendiente, y el antirrebote solo necesita el primer flanco de cada ráfaga | Sin plazo: es un aviso, no un cerrojo |
+| Instante del flanco, `flanco_us` (P3) | Rutina del pulsador | Tarea `pulsador` | Un solo escritor, 32 bits | Se escribe y se lee de una vez; solo se escribe si no hay aviso pendiente | — |
+| Contador de flancos y su base (P3) | `flancos`: la rutina; `base_flancos`: la consola | Consola | Un solo escritor por variable | La consola no pone a cero: guarda la base y da la diferencia | — |
+| Estadística de latencia: muestras, mínima, máxima, suma (P3) | Tarea `pulsador`, consola (puesta a cero) | Consola | Sección crítica con *spinlock* `cerrojo_lat` | Cuatro palabras que se leen juntas, con dos escritores que pueden estar en núcleos distintos | — |
+| Contador de pulsaciones y su base | `contador`: tarea `pulsador`; `base`: consola | Consola | Un solo escritor por variable | Igual que el contador de flancos | — |
+| Cola de sucesos, mensaje `suceso_t` de 24 bytes: instante, tipo, número y temperatura (P4) | `muestreo`, rutina del pulsador | `guardiana` | Cola de 32 mensajes | La cola copia el mensaje: no hay memoria compartida ni cerrojo. Quien produce no espera a la consola. Longitud justificada en P4 | `muestreo`: plazo 0. Rutina: no puede esperar. Si no cabe, los dos descartan y cuentan |
+| Cuentas de la cola: envíos y fallidos por origen, recibidos, ocupación máxima (P4) | Cada una, un solo escritor: `muestreo`, la rutina o la guardiana | Consola | Un solo escritor por variable | Palabras de 32 bits | — |
+| Órdenes de la salida modulada | Consola, tarea `pulsador` (`al_pulsar`), rutina de fin de transición de LEDC | Tarea `salida` | Cola de 8 órdenes | La tarea es la única que toca LEDC | Plazo 0 desde las tareas; si no cabe, la orden se pierde y se avisa |
+| Estado de la salida: modo y ciclo de trabajo | Tarea `salida` | Consola | Un solo escritor, 32 bits | — | — |
+| Muestras de los temporizadores | Tarea de `esp_timer`, `Tmr Svc` | `medida_tempo` | Cola de 64 muestras | Hace falta el instante, que toma la función de respuesta | Plazo 0; las perdidas se cuentan |
+| Último resumen de periodo y *jitter* de cada modo de la carga | `muestreo`, `medida_tempo` | Consola | Buzón: cola de 1 con `xQueueOverwrite()` y `xQueuePeek()` | Un resumen son varias palabras; el buzón las copia enteras | Plazo 0 |
+| Modo de la carga | Consola | `carga_a`, `carga_b`, `informe_carga`, `muestreo`, `medida_tempo` | Un solo escritor | Una palabra | — |
+| Trabajo acumulado de cada tarea de carga | Cada contador, su tarea | `informe_carga`, consola | Un solo escritor por variable | Palabras de 32 bits | — |
+
+**Orden de los cerrojos.** Ningún código toma un cerrojo mientras tiene otro: el mutex del registro, el cerrojo de la prueba de inversión y el *spinlock* de la latencia se toman siempre solos, y dentro solo se copian datos. Sin dos cerrojos tomados a la vez no puede haber interbloqueo entre ellos. Por la misma razón, ninguna tarea escribe una traza con un cerrojo propio tomado: escribir en la consola toma los cerrojos de la consola.
 
 ## Compilar, grabar y monitorizar
 
@@ -206,6 +235,68 @@ Si se quitara `portYIELD_FROM_ISR()`, la tarea no se ejecutaría hasta el siguie
 
 ## P4 · Colas
 
+### ¿Qué se construye?
+
+Una tarea **guardiana**, en el componente `guardiana`, es la única que escribe en la consola los sucesos del sensor y de la rutina del pulsador: cada medida, cada lectura fallida y cada flanco. Quien produce un suceso rellena un mensaje pequeño, lo envía por una **cola** y sigue con lo suyo:
+
+```c
+typedef struct {
+    int64_t       instante_us;    /* Cuándo ocurrió el suceso */
+    suceso_tipo_t tipo;           /* Medida, lectura fallida o flanco */
+    uint32_t      numero;         /* Número de la medida o del flanco */
+    float         temperatura_c;  /* Solo en las medidas */
+} suceso_t;
+```
+
+- **La tarea `muestreo`**, después de medir, envía la medida con el instante que tomó el sensor, o la lectura fallida, con `guardiana_enviar()`, que usa `xQueueSend()` con plazo 0. Ya no escribe sus medidas.
+- **La rutina del pulsador** hace dos cosas: da el semáforo de P3 y envía el flanco con `guardiana_enviar_desde_isr()`, que usa `xQueueSendFromISR()`. Las dos llamadas usan la **misma** variable `despertada`, que se pone a `pdFALSE` una sola vez, al principio. La rutina pide el cambio de tarea una sola vez, al final, con `portYIELD_FROM_ISR(despertada)`. Las funciones `FromISR` solo ponen la variable a `pdTRUE`, así que al final dice si alguna de las dos despertó a una tarea de más prioridad.
+- **La guardiana** espera en la cola sin plazo. Al recibir, mide la ocupación, cuenta el mensaje y escribe una línea:
+
+```
+[sensor]   medida #123  t=123,456789 s  T=23,45 C
+[pulsador] flanco #17  t=130,002113 s
+```
+
+El pulsador ya no traza sus flancos: se quitan la opción `T3_TRAZAR_FLANCOS` y su campo en la configuración del pulsador. Las trazas de estado, como las de arranque, los errores, «pulsacion N» o los resúmenes de `muestreo`, no son sucesos y siguen donde estaban.
+
+La cola copia el mensaje al enviarlo y al recibirlo, así que quien envía y la guardiana no comparten memoria y no hace falta ningún cerrojo.
+
+El comando `cola` escribe la longitud, la ocupación máxima y la actual, los envíos y los fallidos de cada origen, los recibidos, y la comprobación de que cuadran.
+
+### Decisiones tomadas
+
+- **La cola, antes que la guardiana, y la guardiana, antes que los productores.** En `guardiana_iniciar()` se guarda el manejador de la cola antes de crear la tarea: una tarea recién creada puede empezar a ejecutarse dentro de la propia llamada de creación, y con la cola aún a `NULL`, `xQueueReceive()` reiniciaría la placa. En `app_main`, `guardiana_iniciar()` va antes que `muestreo_iniciar()` y que `pulsador_iniciar()`.
+- **Política de cola llena, por origen.** Los dos descartan el mensaje nuevo y lo cuentan como fallido:
+  - **La rutina del pulsador** no puede esperar. Perder la línea de un flanco no afecta al antirrebote ni a la cuenta de pulsaciones, que van por el semáforo de P3.
+  - **La tarea del sensor** podría esperar con un plazo, pero tiene un periodo de 1000 ms que cumplir, y esperar retrasaría su activación siguiente. Además, la medida ya está guardada en el registro de P1: si el mensaje no cabe, se pierde la línea, no el dato. Por eso envía con plazo 0.
+- **Longitud de la cola, 32**, en la opción `T3_LONGITUD_COLA_SUCESOS`. La cuenta de ritmos y ráfagas:
+  - Escribir una línea de unos 60 caracteres a 115 200 baudios tarda unos 5 ms, así que la guardiana saca unos 200 mensajes por segundo.
+  - El sensor envía uno por segundo: solo, no llena nada.
+  - Una pulsación con rebotes da una ráfaga de varios flancos en menos de un milisegundo, cada uno con su mensaje, mucho más deprisa de lo que la guardiana saca. La cola tiene que poder guardar una ráfaga entera, más una medida que coincida con ella. La cola del pulsador del Taller 2 ya era de 32 por esta razón.
+  - La ocupación máxima medida confirma la longitud.
+- **La guardiana, en el núcleo 0 con prioridad 4.**
+  - Tiene que seguir escribiendo con la carga en inanición: con 4 está por encima de la carga en ese modo (3).
+  - Está por debajo de quienes le envían desde su mismo núcleo: `muestreo` (5), la tarea del pulsador (6) y la rutina. Así no retrasa el periodo del sensor ni la latencia de P3.
+  - No va en el núcleo 1 porque allí están las tres tareas de P2: cada línea, unos 5 ms, se metería en medio de una prueba de inversión.
+  - La consecuencia es que, en una ráfaga de rebotes, los mensajes se acumulan mientras la guardiana escribe el primero, así que la ocupación máxima pasa de 1.
+- **La ocupación se mide justo después de recibir**: lo que queda en la cola (`uxQueueMessagesWaiting()`) más el mensaje que se acaba de sacar, sin pasar de la longitud. Como solo la guardiana saca mensajes, entre dos recepciones la cola solo puede crecer, y su valor más alto es el de justo antes de sacar.
+- **Las cuentas tienen un solo escritor cada una**: los envíos y fallidos del sensor, solo `muestreo`; los de la rutina, solo la rutina; los recibidos y la ocupación máxima, solo la guardiana. Son palabras de 32 bits y la consola solo las lee.
+- **Más pila para la guardiana, 4096 bytes**, porque escribe con `printf` y coma flotante.
+
+### ¿Qué se debería ver?
+
+| Prueba | Comandos | Se espera |
+| --- | --- | --- |
+| 10 · Con la longitud elegida | Un minuto con algunas pulsaciones, y `cola` | Las líneas de la guardiana, una por medida y una por flanco, y ninguna otra traza de flanco. Envíos menos fallidos, sumando los dos orígenes, igual a los recibidos más los que estén en la cola en ese momento. Ningún fallido. Ocupación máxima mayor que 1 después de pulsar, y bastante menor que 32 |
+| 11 · Explicación | — | La ocupación máxima es la ráfaga más larga de flancos que se ha acumulado mientras la guardiana escribía, más alguna medida si coincidió. Cada origen descarta y cuenta cuando no cabe |
+| Extensión, que no puntúa | `T3_LONGITUD_COLA_SUCESOS = 1` y varias pulsaciones seguidas | Envíos fallidos de la rutina, y la cuenta sigue cuadrando |
+
+En la lista de tareas, la guardiana sale en el núcleo 0, con prioridad 4 y estado `B`, porque espera una cola sin plazo.
+
+### Resultado observado en placa
+
+*Pendiente: salida del comando `cola` tras un minuto con pulsaciones, en `resultados/p4_*.txt`.*
+
 
 ## Configuración
 
@@ -217,6 +308,7 @@ La configuración del proyecto es accesible desde Visual Studio Code escribiendo
 | `T3_UMBRAL_DECIMAS_C` | 250 | Umbral del aviso, en décimas de °C: 250 = 25,0 °C (P1) |
 | `T3_INVERSION_TRABAJO_BAJA_MS` | 50 | Trabajo de la baja con el cerrojo, si el comando `inversion` no lo da (P2) |
 | `T3_INVERSION_CALCULO_MEDIA_MS` | 100 | Cálculo de la media, si el comando `inversion` no lo da (P2) |
+| `T3_LONGITUD_COLA_SUCESOS` | 32 | Longitud de la cola de sucesos de la guardiana (P4) |
 |  |  |  |
 |  |  |  |
 |  |  |  |
@@ -245,6 +337,7 @@ T3_Pena/
     ├── registro/           P1: la última medida, protegida con un mutex
     ├── aviso/              P1: tarea de aviso por umbral de temperatura
     ├── inversion/          P2: las tres tareas de la prueba de inversión
+    ├── guardiana/          P4: la cola de sucesos y su tarea guardiana
     ├── carga/              del Taller 2; exporta su unidad de trabajo para P2
     ├── muestreo/           del Taller 2
     ├── medida/             del Taller 2
