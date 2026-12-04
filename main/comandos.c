@@ -24,6 +24,9 @@
 #include "pulsador.h"
 #include "salida_modulada.h"
 #include "sensor_bme280.h"
+#include "registro.h"
+#include "inversion.h"
+#include "guardiana.h"
 #include "temporizadores.h"
 
 /* Lee un entero dentro de un rango. strtol con comprobación del final:
@@ -57,21 +60,62 @@ static int cmd_estado(int argc, char **argv)
     printf("pulsaciones: %lu\n", (unsigned long)pulsador_contador());
     printf("temporizadores: periodo %lu ms\n", (unsigned long)temporizadores_periodo_ms());
 
-    sensor_bme280_medida_t m;
-    if (sensor_bme280_ultima(&m)) {
-        const int64_t edad_ms = (esp_timer_get_time() - m.instante_us) / 1000;
+    /* P1. La consola es un lector más del registro: pasa por registro_leer()
+     * y escribe con la copia, ya sin el mutex. */
+    registro_t r;
+    const esp_err_t err = registro_leer(&r);
+    if (err == ESP_OK) {
+        const int64_t edad_ms = (esp_timer_get_time() - r.instante_us.valor) / 1000;
         printf("sensor (0x%02X): T=%.2f C  P=%.2f hPa", sensor_bme280_direccion(),
-               m.temperatura_c, m.presion_hpa);
-        if (!isnan(m.humedad_pct)) {
-            printf("  HR=%.1f %%", m.humedad_pct);
+               r.temperatura_c.valor, r.presion_hpa.valor);
+        if (!isnan(r.humedad_pct.valor)) {
+            printf("  HR=%.1f %%", r.humedad_pct.valor);
         }
-        printf("  (medida #%lu, hace %lld ms)\n", (unsigned long)m.numero, edad_ms);
+        printf("  (medida #%lu, hace %lld ms)", (unsigned long)r.temperatura_c.numero, edad_ms);
+        const uint32_t n = r.temperatura_c.numero;
+        if (r.presion_hpa.numero != n || r.humedad_pct.numero != n || r.instante_us.numero != n) {
+            printf("  MEZCLADA: #%lu #%lu #%lu #%lu", (unsigned long)n,
+                   (unsigned long)r.presion_hpa.numero, (unsigned long)r.humedad_pct.numero,
+                   (unsigned long)r.instante_us.numero);
+        }
+        printf("\n");
     } else if (sensor_bme280_direccion() == 0) {
         printf("sensor: no encontrado en el bus\n");
-    } else {
+    } else if (err == ESP_ERR_NOT_FOUND) {
         printf("sensor: sin medidas todavia\n");
+    } else {
+        printf("sensor: no se ha podido leer el registro (%s)\n", esp_err_to_name(err));
     }
     return 0;
+}
+
+/* P1. Modo de prueba y cuentas del registro compartido. */
+static int cmd_registro(int argc, char **argv)
+{
+    long ms;
+    if (argc == 1) {
+        registro_escribir_cuentas();
+        return 0;
+    }
+    if (argc == 2 && strcmp(argv[1], "cero") == 0) {
+        registro_cuentas_a_cero();
+        registro_escribir_cuentas();
+        return 0;
+    }
+    if (argc == 3 && strcmp(argv[1], "espera") == 0 &&
+        leer_entero(argv[2], 0, REGISTRO_ESPERA_MAX_MS, &ms)) {
+        registro_fijar_espera_ms((uint32_t)ms);   /* Ya comprobado el límite */
+        registro_escribir_cuentas();
+        return 0;
+    }
+    if (argc == 3 && strcmp(argv[1], "mutex") == 0 &&
+        (strcmp(argv[2], "si") == 0 || strcmp(argv[2], "no") == 0)) {
+        registro_usar_mutex(strcmp(argv[2], "si") == 0);
+        registro_escribir_cuentas();
+        return 0;
+    }
+    printf("uso: registro [cero | espera <0-%d> | mutex si|no]\n", REGISTRO_ESPERA_MAX_MS);
+    return 1;
 }
 
 /* P1. */
@@ -93,6 +137,61 @@ static int cmd_carga(int argc, char **argv)
     }
     printf("uso: carga [parada|turnos|inanicion|corregida]\n");
     return 1;
+}
+
+/* Escribe un tiempo en microsegundos como milisegundos con tres decimales. */
+static void escribir_ms(const char *texto, int64_t us)
+{
+    const char *signo = (us < 0) ? "-" : "";
+    const int64_t a = (us < 0) ? -us : us;
+    printf("%s%s%lld,%03lld ms", texto, signo, a / 1000, a % 1000);
+}
+
+/* P2. Prueba de inversión de prioridad. */
+static int cmd_inversion(int argc, char **argv)
+{
+    inversion_cerrojo_t cerrojo = INVERSION_SEMAFORO;
+    long baja_ms = CONFIG_T3_INVERSION_TRABAJO_BAJA_MS;
+    long media_ms = CONFIG_T3_INVERSION_CALCULO_MEDIA_MS;
+
+    bool bien = (argc == 2 || argc == 4);
+    if (bien && strcmp(argv[1], "semaforo") == 0) {
+        cerrojo = INVERSION_SEMAFORO;
+    } else if (bien && strcmp(argv[1], "mutex") == 0) {
+        cerrojo = INVERSION_MUTEX;
+    } else {
+        bien = false;
+    }
+    if (bien && argc == 4) {
+        bien = leer_entero(argv[2], 1, INVERSION_DURACION_MAX_MS, &baja_ms) &&
+               leer_entero(argv[3], 1, INVERSION_DURACION_MAX_MS, &media_ms);
+    }
+    if (!bien) {
+        printf("uso: inversion semaforo|mutex [<baja_ms> <media_ms>]  (1 a %d ms; por omision %d y %d)\n",
+               INVERSION_DURACION_MAX_MS, CONFIG_T3_INVERSION_TRABAJO_BAJA_MS,
+               CONFIG_T3_INVERSION_CALCULO_MEDIA_MS);
+        return 1;
+    }
+
+    inversion_resultado_t r;
+    const esp_err_t err = inversion_probar(cerrojo, (uint32_t)baja_ms, (uint32_t)media_ms, &r);
+    if (err != ESP_OK) {
+        printf("la prueba no se ha podido hacer (%s)\n", esp_err_to_name(err));
+        return 1;
+    }
+    printf("inversion con %s: trabajo de la baja %lu ms, calculo de la media %lu ms\n",
+           inversion_nombre_cerrojo(r.cerrojo), (unsigned long)r.trabajo_baja_ms,
+           (unsigned long)r.calculo_media_ms);
+    printf("  prioridad de la baja: %u mientras la alta espera, %u despues de devolver\n",
+           (unsigned)r.prio_baja_durante, (unsigned)r.prio_baja_despues);
+    escribir_ms("  espera de la alta: ", r.espera_alta_us);
+    printf("%s\n", r.plazo_vencido ? "  (PLAZO VENCIDO: no llego a tomar el cerrojo)" : "");
+    escribir_ms("  la baja tuvo el cerrojo: ", r.baja_con_cerrojo_us);
+    printf("\n");
+    escribir_ms("  la media, desde que la alta pidio el cerrojo: empieza en ", r.media_inicio_us);
+    escribir_ms(" y termina en ", r.media_fin_us);
+    printf("\n");
+    return 0;
 }
 
 /* P2. */
@@ -171,6 +270,11 @@ static const struct {
     { "carga_b",       PILA_CARGA },
     { "informe_carga", PILA_INFORME_CARGA },
     { "muestreo",      PILA_MUESTREO },
+    { "aviso",         PILA_AVISO },
+    { "guardiana",     PILA_GUARDIANA },
+    { "inv_baja",      PILA_INVERSION },
+    { "inv_media",     PILA_INVERSION },
+    { "inv_alta",      PILA_INVERSION },
     { "salida",        PILA_SALIDA },
     { "pulsador",      PILA_PULSADOR },
     { "medida_tempo",  PILA_MEDIDA_TEMPO },
@@ -272,10 +376,60 @@ static int cmd_contador(int argc, char **argv)
     return 0;
 }
 
+/* P3. Latencia de respuesta del pulsador: desde que la rutina anota el
+ * flanco hasta que la tarea vuelve de tomar el semáforo. */
+static int cmd_latencia(int argc, char **argv)
+{
+    if (argc == 2 && strcmp(argv[1], "cero") == 0) {
+        pulsador_latencia_a_cero();
+    } else if (argc != 1) {
+        printf("uso: latencia [cero]\n");
+        return 1;
+    }
+    pulsador_latencia_t l;
+    pulsador_latencia(&l);
+    if (l.muestras == 0) {
+        printf("latencia: sin muestras desde la ultima puesta a cero\n");
+    } else {
+        printf("latencia: %lu muestras, minima %lu us, media %lu us, maxima %lu us "
+               "(tick: %d us)\n",
+               (unsigned long)l.muestras, (unsigned long)l.minima_us,
+               (unsigned long)l.media_us, (unsigned long)l.maxima_us,
+               1000000 / configTICK_RATE_HZ);
+    }
+    return 0;
+}
+
+/* P4. Cuentas de la cola de sucesos de la guardiana. */
+static int cmd_cola(int argc, char **argv)
+{
+    (void)argv;
+    if (argc != 1) {
+        printf("uso: cola\n");
+        return 1;
+    }
+    guardiana_escribir_cuentas();
+    return 0;
+}
+
+/* P3. Flancos que ha contado la rutina, rebotes incluidos. */
+static int cmd_flancos(int argc, char **argv)
+{
+    if (argc == 2 && strcmp(argv[1], "cero") == 0) {
+        pulsador_flancos_a_cero();
+    } else if (argc != 1) {
+        printf("uso: flancos [cero]\n");
+        return 1;
+    }
+    printf("flancos: %lu (pulsaciones: %lu)\n", (unsigned long)pulsador_flancos(),
+           (unsigned long)pulsador_contador());
+    return 0;
+}
+
 /* Ajusta el nivel de trazas de una etiqueta, para silenciar un módulo sin
  * tocar el código. No se puede subir por encima del nivel con que se compiló
  * el proyecto, que por omisión es INFO. Las etiquetas son las del TAG de cada
- * fichero: carga, muestreo, salida, pulsador, temporizadores, bme280,
+ * fichero: carga, muestreo, aviso, inversion, guardiana, salida, pulsador, temporizadores, bme280,
  * consola y main. */
 static int cmd_trazas(int argc, char **argv)
 {
@@ -301,13 +455,18 @@ static int cmd_trazas(int argc, char **argv)
 const consola_comando_t comandos_taller[] = {
     { "ayuda",          "",                       "esta lista",                              cmd_ayuda },
     { "estado",         "",                       "resumen de todos los modulos",            cmd_estado },
-    { "carga",          "[modo]",                 "parada, turnos, inanicion o corregida (P1)", cmd_carga },
+    { "registro",       "[cero|espera <ms>|mutex si|no]", "cuentas y modo de prueba del registro (P1)", cmd_registro },
+    { "inversion",      "semaforo|mutex [<baja_ms> <media_ms>]", "prueba de inversion de prioridad (P2)", cmd_inversion },
+    { "carga",          "[modo]",               "parada, turnos, inanicion o corregida (P1)", cmd_carga },
     { "muestreo",       "",                       "periodo y jitter del sensor (P2)",        cmd_muestreo },
     { "led",            "[siguiente|<0-100>]",    "modo siguiente o ciclo de trabajo en % (P3, P4)", cmd_led },
     { "periodo",        "<ms>",                   "periodo de los dos temporizadores (P4)",  cmd_periodo },
     { "temporizadores", "",                       "periodo y jitter de los temporizadores (P4)", cmd_temporizadores },
     { "tareas",         "",                       "lista de tareas, reparto y pilas",        cmd_tareas },
     { "contador",       "[cero]",                 "consulta o pone a cero las pulsaciones",  cmd_contador },
+    { "latencia",       "[cero]",                 "latencia del pulsador, de la rutina a la tarea (P3)", cmd_latencia },
+    { "cola",           "",                       "envios, fallidos y ocupacion de la cola de sucesos (P4)", cmd_cola },
+    { "flancos",        "[cero]",                "flancos que ha contado la rutina del pulsador (P3)",  cmd_flancos },
     { "trazas",         "<etiqueta> <nivel>",     "nivel de trazas de un modulo",            cmd_trazas },
 };
 

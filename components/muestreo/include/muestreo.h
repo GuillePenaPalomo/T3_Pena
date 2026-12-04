@@ -24,7 +24,7 @@ typedef struct {
     uint32_t    pila;
 } muestreo_config_t;
 
-esp_err_t muestreo_iniciar(const muestreo_config_t *cfg);
+esp_err_t muestreo_iniciar(const muestreo_config_t *config);
 
 /* Escribe el último resumen de cada modo de la carga. Lo usa la consola. */
 void muestreo_escribir_resumenes(void);

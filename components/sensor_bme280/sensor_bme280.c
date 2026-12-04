@@ -1,17 +1,17 @@
 /*
  * sensor_bme280.c — Lectura del BME280 por I2C.
  *
- * Componente del Taller 1. Cambios para el Taller 2: no crea tarea ni tiene
- * período; la medida se pide con sensor_bme280_medir() desde la tarea
- * periódica de P2, y no deja una traza por medida, que alteraría el tiempo
- * que se mide allí.
+ * Componente del Taller 1 y 2. Cambios para el Taller 3: se elimina la
+ * cola «buzon», su método de escritura «xQueueOverwrite» y «sensor_bme280_ultima()».
+ * Ahora «sensor_bme280_medir(&m)» solo mide y numera.
  *
  * Hardware: módulo BME280 alimentado a 3V3, con masa común con la placa y
  * con las resistencias de pull-up del bus ya incorporadas en el módulo.
  *
- * Orden de trabajo, el mismo que pide el guion: primero se comprueba que
- * el dispositivo responde en el bus, después se lee su identificación, y
- * solo entonces se configura y se mide. Registros y valores, de la hoja de
+ * Orden de trabajo: 
+ * 1. Se comprueba que el dispositivo responde en el bus.
+ * 2. Se lee su identificación, y solo entonces se continua.
+ * 3. Se configura y se miden: registros y valores de la hoja de
  * datos de Bosch Sensortec.
  */
 #include "sensor_bme280.h"
@@ -19,7 +19,6 @@
 
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
-#include "freertos/queue.h"
 #include "driver/i2c_master.h"
 #include "esp_timer.h"
 #include "esp_log.h"
@@ -65,15 +64,7 @@ static uint8_t direccion;
 static bool con_humedad;      /* false si el sensor es un BMP280 */
 static bme280_calibracion_t cal;
 static uint32_t numero;       /* Medidas correctas desde el arranque */
-
-/*
- * Buzón de una sola posición para la última medida. La escribe la tarea
- * de muestreo y la lee la consola, desde otra tarea. Una medida son varias
- * palabras, así que no basta con «volatile»: podría leerse a medio
- * escribir. xQueueOverwrite() y xQueuePeek() copian la estructura entera
- * de una vez y sin esa posibilidad.
- */
-static QueueHandle_t buzon;
+static bool iniciado;         /* El sensor ha sido iniciado */
 
 static esp_err_t leer_registros(uint8_t reg, uint8_t *datos, size_t n)
 {
@@ -144,19 +135,22 @@ static esp_err_t medir(sensor_bme280_medida_t *m)
 
 esp_err_t sensor_bme280_medir(sensor_bme280_medida_t *salida)
 {
-    if (buzon == NULL) {
-        return ESP_ERR_INVALID_STATE;   /* sin sensor iniciado */
+    if (!iniciado) {
+        return ESP_ERR_INVALID_STATE;   /* Sin sensor iniciado */
     }
+
+    if (salida == NULL) {
+        return ESP_ERR_INVALID_ARG;     /* La medida sale por parámetro. No puede ser NULL */
+    }
+
     sensor_bme280_medida_t m;
     const esp_err_t err = medir(&m);
     if (err != ESP_OK) {
         return err;
     }
     m.numero = ++numero;
-    xQueueOverwrite(buzon, &m);
-    if (salida != NULL) {
-        *salida = m;
-    }
+    *salida = m;
+       
     return ESP_OK;
 }
 
@@ -268,18 +262,11 @@ esp_err_t sensor_bme280_iniciar(const sensor_bme280_config_t *cfg)
         return err;
     }
 
-    /* El buzón se crea al final: mientras no existe, sensor_bme280_medir()
-     * sabe que el sensor no está listo. */
-    buzon = xQueueCreate(1, sizeof(sensor_bme280_medida_t));
-    if (buzon == NULL) {
-        return ESP_ERR_NO_MEM;
-    }
+    /* Se da por iniciado al final. Solo cuando todo ha ido bien
+     * sensor_bme280_medir() da el sensor por listo.
+     */
+    iniciado = true;
     return ESP_OK;
-}
-
-bool sensor_bme280_ultima(sensor_bme280_medida_t *m)
-{
-    return buzon != NULL && xQueuePeek(buzon, m, 0) == pdTRUE;
 }
 
 uint8_t sensor_bme280_direccion(void)

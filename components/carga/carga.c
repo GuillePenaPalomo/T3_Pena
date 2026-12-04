@@ -61,6 +61,17 @@ static void trabajar_unidad(void)
     }
 }
 
+/* Trabajo de procesador para otros componentes (Taller 3, P2): la baja y la
+ * media de la prueba de inversión. No suma en trabajo_ms[], que son las
+ * cuentas de carga_a y carga_b. Solo usa variables locales, así que pueden
+ * llamarla varias tareas a la vez. */
+void carga_trabajar_ms(uint32_t ms)
+{
+    for (uint32_t i = 0; i < ms; i++) {
+        trabajar_unidad();
+    }
+}
+
 /* Instante de la rejilla común en que empieza el ciclo actual: el último
  * múltiplo del ciclo en la cuenta de ticks. Las dos tareas lo calculan igual
  * y despiertan en el mismo tick. Así compiten en la misma ventana, el

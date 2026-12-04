@@ -35,9 +35,16 @@
 
 /* Pulsador (P3): confirma una pulsación unas decenas de milisegundos después
  * del flanco. Es el plazo más corto de las tareas propias. Valor del
- * Taller 1. */
+ * Taller 1.
+ *
+ * Va fijada al núcleo 0 porque su rutina de interrupción se ejecuta en él:
+ * se instala desde app_main, que se ejecuta en el núcleo 0. En el otro
+ * núcleo, a la latencia se sumaría el aviso de un núcleo a otro. Con 6 tiene
+ * más prioridad que todas las demás tareas propias que pueden ejecutarse en
+ * el núcleo 0: muestreo (5), consola y salida (4, sin afinidad) y la carga,
+ * también en inanición (3). */
 #define PRIO_PULSADOR         6
-#define NUCLEO_PULSADOR       SIN_AFINIDAD
+#define NUCLEO_PULSADOR       NUCLEO_CARGA
 #define PILA_PULSADOR         3072
 
 /* Muestreo del sensor (P2): el instante de cada muestra tiene que llegar a
@@ -71,6 +78,38 @@
 #define PRIO_INFORME_CARGA    4
 #define NUCLEO_INFORME_CARGA  NUCLEO_OBSERVACION
 #define PILA_INFORME_CARGA    3072
+
+/* Aviso por umbral (P1): segundo lector del registro, cada 97 ms. Su plazo
+ * es el de una persona que lee el aviso. Observa, así que va en el núcleo 1.
+ * Con prioridad 4 quedan libres en ese núcleo las prioridades 1, 2 y 3 para
+ * las tres tareas de la inversión de prioridad (P2). */
+#define PRIO_AVISO            4
+#define NUCLEO_AVISO          NUCLEO_OBSERVACION
+#define PILA_AVISO            3072
+
+/* Guardiana de los sucesos (P4): la única que escribe cada medida y cada
+ * flanco. Tiene que seguir escribiendo con la carga en inanición: con 4 está
+ * por encima de la carga en ese modo (3). Va en el núcleo 0 y por debajo de
+ * quienes le envían desde ese núcleo, muestreo (5) y la tarea del pulsador
+ * (6) con su rutina, así que no retrasa el periodo del sensor ni la latencia
+ * de P3. No va en el núcleo 1 porque cada línea, unos 5 ms, se metería en
+ * las pruebas de P2. Más pila: escribe con printf y coma flotante. */
+#define PRIO_GUARDIANA        4
+#define NUCLEO_GUARDIANA      NUCLEO_CARGA
+#define PILA_GUARDIANA        4096
+
+/* Inversión de prioridad (P2): tres tareas en un mismo núcleo, que solo se
+ * ejecutan durante una prueba lanzada desde la consola. Van en el núcleo 1
+ * porque en el 0 están la carga (2 y 3, con ráfagas de 20 ms) y la tarea de
+ * servicio de los temporizadores (1). En el 1, ninguna otra tarea que pueda
+ * ejecutarse en él tiene prioridad entre 1 y 3, y todas las demás tareas
+ * propias que pueden ejecutarse allí tienen 4 o más y se ejecutan solo un
+ * momento cada vez (aviso, informe_carga, medida_tempo y las sin afinidad). */
+#define NUCLEO_INVERSION      NUCLEO_OBSERVACION
+#define PRIO_INV_BAJA         1
+#define PRIO_INV_MEDIA        2
+#define PRIO_INV_ALTA         3
+#define PILA_INVERSION        3072
 
 /* Carga (P1): cálculo de fondo, sin plazo. Por encima de la tarea inactiva y
  * de la de servicio de los temporizadores (1), como pide P4, y por debajo de

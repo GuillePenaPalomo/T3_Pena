@@ -2,6 +2,23 @@ menu "Taller 3 - Concurrencia"
 
     menu "P1 - Recurso compartido con mutex"
 
+        config T3_PERIODO_AVISO_MS
+            int "Periodo de la tarea de aviso por umbral (ms)"
+            range 10 1000
+            default 97
+            help
+                Cada cuanto lee el registro la tarea de aviso. 97 es primo y
+                no divide a los 1000 ms del sensor: cada lectura cae en un
+                punto distinto de su ciclo, tambien mientras escribe.
+
+        config T3_UMBRAL_DECIMAS_C
+            int "Umbral de temperatura del aviso (decimas de grado C)"
+            range -400 850
+            default 250
+            help
+                250 son 25,0 C. En decimas porque Kconfig no admite numeros
+                con decimales. El rango es el de medida del BME280.
+
         config T3_CARGA_RAFAGA_MS
             int "Rafaga de calculo de cada tarea de carga (ms)"
             range 2 500
@@ -40,6 +57,25 @@ menu "Taller 3 - Concurrencia"
                 Numero de intervalos entre activaciones que resume cada
                 medida, en P2 y en P4.
 
+        config T3_INVERSION_TRABAJO_BAJA_MS
+            int "Prueba de inversion: trabajo de la baja con el cerrojo (ms)"
+            range 1 500
+            default 50
+            help
+                Milisegundos de procesador propio que trabaja la tarea baja
+                con el cerrojo tomado, si el comando 'inversion' no los da.
+                El limite es el del comando: mientras dura la prueba no se
+                ejecuta la tarea inactiva del nucleo, y el watchdog de tareas
+                avisa a los 5 s.
+
+        config T3_INVERSION_CALCULO_MEDIA_MS
+            int "Prueba de inversion: calculo de la media (ms)"
+            range 1 500
+            default 100
+            help
+                Milisegundos de procesador propio que calcula la tarea media,
+                si el comando 'inversion' no los da.
+
     endmenu
 
     menu "P3 - De la rutina de interrupción a la tarea"
@@ -60,13 +96,6 @@ menu "Taller 3 - Concurrencia"
             help
                 Cuanto despues del flanco se comprueba que el pin sigue
                 pulsado. Valor del Taller 1.
-
-        config T3_TRAZAR_FLANCOS
-            bool "Trazar el instante de cada flanco del pulsador"
-            default n
-            help
-                Traza cada flanco con su instante y lo que se decide de el,
-                como en el Taller 1.
 
         config T3_LEDC_FRECUENCIA_HZ
             int "Frecuencia de la salida modulada (Hz)"
@@ -98,6 +127,17 @@ menu "Taller 3 - Concurrencia"
             help
                 El mismo para los dos. Se cambia en ejecucion con el comando
                 'periodo' de la consola.
+
+        config T3_LONGITUD_COLA_SUCESOS
+            int "Longitud de la cola de sucesos de la guardiana"
+            range 1 64
+            default 32
+            help
+                Mensajes que caben en la cola hacia la guardiana. Tiene que
+                caber una rafaga de flancos de una pulsacion, mas una medida
+                que coincida con ella: la guardiana saca un mensaje cada vez
+                que termina de escribir una linea, unos 5 ms. Con 1 aparecen
+                envios fallidos de la rutina al pulsar.
 
     endmenu
 

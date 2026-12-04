@@ -2,13 +2,18 @@
  * pulsador.h — Entrada por interrupción con antirrebote en la tarea.
  *
  * Componente del Taller 1. La rutina de interrupción solo anota el instante
- * del flanco y lo entrega a una tarea por una cola. La tarea resuelve el
+ * del flanco y avisa a una tarea con un semáforo. La tarea resuelve el
  * rebote con un tiempo de guarda y la confirmación del nivel, y cuenta las
  * pulsaciones válidas.
  *
  * Cambios para el Taller 2: la tarea llama a una función de la aplicación
  * en cada pulsación válida, y la prioridad, el núcleo y la pila de la tarea
  * los da la aplicación.
+ *
+ * Cambios para el Taller 3 (P3): la rutina avisa a la tarea con un semáforo
+ * binario en lugar de una cola, y la tarea mide la latencia de respuesta.
+ * (P4): la rutina envía cada flanco a la guardiana, que es quien lo escribe;
+ * el pulsador ya no traza los flancos.
  */
 #pragma once
 
@@ -27,7 +32,6 @@ typedef struct {
     gpio_num_t pin;            /* Pulsador entre el pin y masa, pull-up externa  */
     uint32_t guarda_ms;        /* Tiempo de guarda tras un flanco aceptado        */
     uint32_t confirmacion_ms;  /* Cuánto después del flanco se confirma el nivel  */
-    bool trazar_flancos;       /* Traza cada flanco y lo que se decide de él      */
     pulsador_funcion_t al_pulsar;  /* NULL: solo cuenta                          */
     void *arg;                 /* Argumento de al_pulsar                          */
     UBaseType_t prioridad;
@@ -44,3 +48,28 @@ uint32_t pulsador_contador(void);
  * tarea (aquí, la consola): si la llamaran dos, la base de la cuenta tendría
  * dos escritores. */
 void pulsador_reiniciar_contador(void);
+
+/* Latencia de respuesta (P3): desde que la rutina anota el flanco hasta que
+ * la tarea vuelve de tomar el semáforo, en microsegundos. No cuenta los
+ * avisos que llegan mientras la tarea atiende el anterior. */
+typedef struct {
+    uint32_t muestras;
+    uint32_t minima_us;
+    uint32_t media_us;
+    uint32_t maxima_us;
+} pulsador_latencia_t;
+
+/* Copia la estadística desde la última puesta a cero. */
+void pulsador_latencia(pulsador_latencia_t *latencia);
+
+/* Pone la estadística a cero. La llama la consola. */
+void pulsador_latencia_a_cero(void);
+
+/* Flancos que ha visto la rutina desde el arranque o desde la última puesta
+ * a cero, rebotes incluidos. */
+uint32_t pulsador_flancos(void);
+
+/* Pone a cero la cuenta de flancos. Como pulsador_reiniciar_contador(), solo
+ * la llama una tarea, la consola. */
+void pulsador_flancos_a_cero(void);
+
