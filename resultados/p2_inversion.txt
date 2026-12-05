@@ -1,0 +1,72 @@
+
+>>> inversion semaforo 50 100
+inversion semaforo 50 100
+inversion con semaforo binario: trabajo de la baja 50 ms, calculo de la media 100 ms
+  prioridad de la baja: 1 mientras la alta espera, 1 despues de devolver
+  espera de la alta: 150,322 ms
+  la baja tuvo el cerrojo: 150,330 ms
+  la media, desde que la alta pidio el cerrojo: empieza en 0,043 ms y termina en 100,192 ms
+> [sensor]   medida #281  t=281,110380 s  T=22.15 C
+
+>>> inversion semaforo 50 100
+inversion semaforo 50 100
+inversion con semaforo binario: trabajo de la baja 50 ms, calculo de la media 100 ms
+  prioridad de la baja: 1 mientras la alta espera, 1 despues de devolver
+  espera de la alta: 150,305 ms
+  la baja tuvo el cerrojo: 150,311 ms
+  la media, desde que la alta pidio el cerrojo: empieza en 0,038 ms y termina en 100,185 ms
+> [sensor]   medida #282  t=282,110385 s  T=22.15 C
+
+>>> inversion semaforo 50 100
+inversion semaforo 50 100
+inversion con semaforo binario: trabajo de la baja 50 ms, calculo de la media 100 ms
+  prioridad de la baja: 1 mientras la alta espera, 1 despues de devolver
+  espera de la alta: 150,343 ms
+  la baja tuvo el cerrojo: 150,347 ms
+  la media, desde que la alta pidio el cerrojo: empieza en 0,082 ms y termina en 100,231 ms
+> [sensor]   medida #283  t=283,110377 s  T=22.16 C
+
+>>> inversion mutex 50 100
+inversion mutex 50 100
+inversion con mutex: trabajo de la baja 50 ms, calculo de la media 100 ms
+  prioridad de la baja: 3 mientras la alta espera, 1 despues de devolver
+  espera de la alta: 50,177 ms
+  la baja tuvo el cerrojo: 50,183 ms
+  la media, desde que la alta pidio el cerrojo: empieza en 50,220 ms y termina en 150,362 ms
+> [sensor]   medida #284  t=284,110380 s  T=22.16 C
+
+>>> inversion mutex 50 100
+inversion mutex 50 100
+inversion con mutex: trabajo de la baja 50 ms, calculo de la media 100 ms
+  prioridad de la baja: 3 mientras la alta espera, 1 despues de devolver
+  espera de la alta: 50,146 ms
+  la baja tuvo el cerrojo: 50,146 ms
+  la media, desde que la alta pidio el cerrojo: empieza en 50,182 ms y termina en 150,373 ms
+> [sensor]   medida #285  t=285,110378 s  T=22.13 C
+
+>>> inversion mutex 50 100
+inversion mutex 50 100
+inversion con mutex: trabajo de la baja 50 ms, calculo de la media 100 ms
+  prioridad de la baja: 3 mientras la alta espera, 1 despues de devolver
+  espera de la alta: 50,210 ms
+  la baja tuvo el cerrojo: 50,218 ms
+  la media, desde que la alta pidio el cerrojo: empieza en 50,243 ms y termina en 150,412 ms
+> [sensor]   medida #286  t=286,110385 s  T=22.15 C
+
+>>> inversion semaforo 50 200
+inversion semaforo 50 200
+inversion con semaforo binario: trabajo de la baja 50 ms, calculo de la media 200 ms
+  prioridad de la baja: 1 mientras la alta espera, 1 despues de devolver
+  espera de la alta: 250,481 ms
+  la baja tuvo el cerrojo: 250,490 ms
+  la media, desde que la alta pidio el cerrojo: empieza en 0,039 ms y termina en 200,364 ms
+> [sensor]   medida #287  t=287,110379 s  T=22.15 C
+
+>>> inversion mutex 50 200
+inversion mutex 50 200
+inversion con mutex: trabajo de la baja 50 ms, calculo de la media 200 ms
+  prioridad de la baja: 3 mientras la alta espera, 1 despues de devolver
+  espera de la alta: 50,152 ms
+  la baja tuvo el cerrojo: 50,152 ms
+  la media, desde que la alta pidio el cerrojo: empieza en 50,185 ms y termina en 250,457 ms
+> [sensor]   medida #288  t=288,110383 s  T=22.14 C

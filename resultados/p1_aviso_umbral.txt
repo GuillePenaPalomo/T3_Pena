@@ -1,0 +1,91 @@
+[sensor]   medida #229  t=229,110351 s  T=22.23 C
+[sensor]   medida #230  t=230,110348 s  T=22.23 C
+[sensor]   medida #231  t=231,110350 s  T=22.23 C
+[sensor]   medida #232  t=232,110357 s  T=22.23 C
+[sensor]   medida #233  t=233,110345 s  T=22.24 C
+[sensor]   medida #234  t=234,110354 s  T=22.23 C
+[sensor]   medida #235  t=235,110353 s  T=22.23 C
+[sensor]   medida #236  t=236,110368 s  T=22.23 C
+[sensor]   medida #237  t=237,110357 s  T=22.23 C
+[sensor]   medida #238  t=238,110349 s  T=22.23 C
+[sensor]   medida #239  t=239,110362 s  T=22.22 C
+[sensor]   medida #240  t=240,110356 s  T=22.23 C
+[sensor]   medida #241  t=241,110346 s  T=23.06 C
+[sensor]   medida #242  t=242,110350 s  T=25.44 C
+W (242351) aviso: sube de 25.0 C: 25.44 C (medida #242)
+
+[until 1 x 'sube de': visto]
+[sensor]   medida #243  t=243,110359 s  T=26.12 C
+[sensor]   medida #244  t=244,110358 s  T=26.64 C
+[sensor]   medida #245  t=245,110355 s  T=27.08 C
+[sensor]   medida #246  t=246,110362 s  T=27.48 C
+[sensor]   medida #247  t=247,110357 s  T=27.83 C
+[sensor]   medida #248  t=248,110359 s  T=28.12 C
+[sensor]   medida #249  t=249,110371 s  T=28.40 C
+[sensor]   medida #250  t=250,110355 s  T=28.62 C
+[sensor]   medida #251  t=251,110355 s  T=28.82 C
+[sensor]   medida #252  t=252,110383 s  T=28.99 C
+[sensor]   medida #253  t=253,110349 s  T=29.15 C
+[sensor]   medida #254  t=254,110355 s  T=29.31 C
+[sensor]   medida #255  t=255,110363 s  T=29.39 C
+[sensor]   medida #256  t=256,110348 s  T=28.85 C
+[sensor]   medida #257  t=257,110351 s  T=29.21 C
+[sensor]   medida #258  t=258,110365 s  T=29.38 C
+[sensor]   medida #259  t=259,110351 s  T=29.47 C
+[sensor]   medida #260  t=260,110355 s  T=29.56 C
+[sensor]   medida #261  t=261,110361 s  T=29.62 C
+I (262334) muestreo: resumen listo con la carga en parada: medio 1000,000 ms, jitter 0,000 ms, 0 activaciones tardias
+[sensor]   medida #262  t=262,112355 s  T=29.68 C
+[sensor]   medida #263  t=263,110359 s  T=29.74 C
+[sensor]   medida #264  t=264,110358 s  T=29.35 C
+[sensor]   medida #265  t=265,110379 s  T=28.89 C
+[sensor]   medida #266  t=266,110358 s  T=28.65 C
+[sensor]   medida #267  t=267,110356 s  T=28.45 C
+[sensor]   medida #268  t=268,110364 s  T=28.25 C
+[sensor]   medida #269  t=269,110347 s  T=28.08 C
+[sensor]   medida #270  t=270,110348 s  T=27.91 C
+[sensor]   medida #271  t=271,110350 s  T=27.74 C
+[sensor]   medida #272  t=272,110349 s  T=27.59 C
+[sensor]   medida #273  t=273,110348 s  T=27.47 C
+[sensor]   medida #274  t=274,110350 s  T=27.30 C
+[sensor]   medida #275  t=275,110354 s  T=27.16 C
+[sensor]   medida #276  t=276,110350 s  T=27.03 C
+[sensor]   medida #277  t=277,110348 s  T=26.90 C
+[sensor]   medida #278  t=278,110379 s  T=26.78 C
+[sensor]   medida #279  t=279,110353 s  T=26.66 C
+[sensor]   medida #280  t=280,110356 s  T=26.54 C
+[sensor]   medida #281  t=281,110354 s  T=26.42 C
+[sensor]   medida #282  t=282,110357 s  T=26.30 C
+[sensor]   medida #283  t=283,110357 s  T=26.21 C
+[sensor]   medida #284  t=284,110362 s  T=26.11 C
+[sensor]   medida #285  t=285,110347 s  T=26.01 C
+[sensor]   medida #286  t=286,110364 s  T=25.92 C
+[sensor]   medida #287  t=287,110360 s  T=25.82 C
+[sensor]   medida #288  t=288,110356 s  T=25.72 C
+[sensor]   medida #289  t=289,110362 s  T=25.64 C
+[sensor]   medida #290  t=290,110360 s  T=25.56 C
+[sensor]   medida #291  t=291,110373 s  T=25.49 C
+[sensor]   medida #292  t=292,110359 s  T=25.40 C
+[sensor]   medida #293  t=293,110356 s  T=25.34 C
+[sensor]   medida #294  t=294,110381 s  T=25.27 C
+[sensor]   medida #295  t=295,110355 s  T=25.21 C
+[sensor]   medida #296  t=296,110358 s  T=25.14 C
+[sensor]   medida #297  t=297,110360 s  T=25.07 C
+[sensor]   medida #298  t=298,110348 s  T=25.01 C
+[sensor]   medida #299  t=299,110356 s  T=24.95 C
+[sensor]   medida #300  t=300,110362 s  T=24.89 C
+[sensor]   medida #301  t=301,110351 s  T=24.83 C
+[sensor]   medida #302  t=302,110358 s  T=24.78 C
+I (302394) aviso: baja de 25.0 C: 24.78 C (medida #302)
+
+[until 1 x 'baja de': visto]
+
+>>> estado
+estado
+tiempo desde el arranque: 302 s, tick a 1000 Hz
+carga: parada
+led: 100 %, ciclo de trabajo 8192 (100 % = 8192), 5000 Hz, 13 bits
+pulsaciones: 8
+temporizadores: periodo 10 ms
+sensor (0x76): T=24.78 C  P=967.19 hPa  HR=39.3 %  (medida #302, hace 182 ms)
+> [sensor]   medida #303  t=303,110388 s  T=24.72 C

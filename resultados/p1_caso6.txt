@@ -1,0 +1,89 @@
+
+>>> registro mutex si
+registro mutex si
+registro: mutex si, espera 0 ms, plazo 10 ms
+  lecturas 277, mezcladas 0
+  plazos vencidos: escritura 0, lectura 0
+> [sensor]   medida #28  t=28,110367 s  T=22.39 C
+
+>>> registro espera 0
+registro espera 0
+registro: mutex si, espera 0 ms, plazo 10 ms
+  lecturas 287, mezcladas 0
+  plazos vencidos: escritura 0, lectura 0
+> [sensor]   medida #29  t=29,110399 s  T=22.39 C
+
+>>> registro cero
+registro cero
+registro: mutex si, espera 0 ms, plazo 10 ms
+  lecturas 0, mezcladas 0
+  plazos vencidos: escritura 0, lectura 0
+> [sensor]   medida #30  t=30,110360 s  T=22.38 C
+[sensor]   medida #31  t=31,110335 s  T=22.38 C
+[sensor]   medida #32  t=32,110353 s  T=22.39 C
+[sensor]   medida #33  t=33,110329 s  T=22.38 C
+[sensor]   medida #34  t=34,110352 s  T=22.39 C
+[sensor]   medida #35  t=35,110336 s  T=22.38 C
+[sensor]   medida #36  t=36,110336 s  T=22.38 C
+[sensor]   medida #37  t=37,110327 s  T=22.40 C
+[sensor]   medida #38  t=38,110346 s  T=22.38 C
+[sensor]   medida #39  t=39,110326 s  T=22.38 C
+[sensor]   medida #40  t=40,110338 s  T=22.38 C
+[sensor]   medida #41  t=41,110327 s  T=22.38 C
+[sensor]   medida #42  t=42,110369 s  T=22.37 C
+[sensor]   medida #43  t=43,110338 s  T=22.37 C
+[sensor]   medida #44  t=44,110341 s  T=22.38 C
+[sensor]   medida #45  t=45,110345 s  T=22.38 C
+[sensor]   medida #46  t=46,110353 s  T=22.38 C
+[sensor]   medida #47  t=47,110331 s  T=22.37 C
+[sensor]   medida #48  t=48,110342 s  T=22.37 C
+[sensor]   medida #49  t=49,110333 s  T=22.37 C
+[sensor]   medida #50  t=50,110353 s  T=22.36 C
+I (51334) muestreo: resumen listo con la carga en parada: medio 1000,000 ms, jitter 0,002 ms, 0 activaciones tardias
+[sensor]   medida #51  t=51,112345 s  T=22.36 C
+[sensor]   medida #52  t=52,110355 s  T=22.36 C
+[sensor]   medida #53  t=53,110349 s  T=22.36 C
+[sensor]   medida #54  t=54,110338 s  T=22.36 C
+[sensor]   medida #55  t=55,110372 s  T=22.36 C
+[sensor]   medida #56  t=56,110334 s  T=22.35 C
+[sensor]   medida #57  t=57,110350 s  T=22.36 C
+[sensor]   medida #58  t=58,110359 s  T=22.36 C
+[sensor]   medida #59  t=59,110345 s  T=22.36 C
+[sensor]   medida #60  t=60,110337 s  T=22.36 C
+[sensor]   medida #61  t=61,110355 s  T=22.36 C
+[sensor]   medida #62  t=62,110327 s  T=22.36 C
+[sensor]   medida #63  t=63,110346 s  T=22.36 C
+[sensor]   medida #64  t=64,110344 s  T=22.36 C
+[sensor]   medida #65  t=65,110347 s  T=22.35 C
+[sensor]   medida #66  t=66,110327 s  T=22.36 C
+[sensor]   medida #67  t=67,110353 s  T=22.36 C
+[sensor]   medida #68  t=68,110339 s  T=22.36 C
+[sensor]   medida #69  t=69,110347 s  T=22.35 C
+[sensor]   medida #70  t=70,110336 s  T=22.35 C
+[sensor]   medida #71  t=71,110367 s  T=22.35 C
+[sensor]   medida #72  t=72,110337 s  T=22.35 C
+[sensor]   medida #73  t=73,110357 s  T=22.35 C
+[sensor]   medida #74  t=74,110334 s  T=22.36 C
+[sensor]   medida #75  t=75,110345 s  T=22.35 C
+[sensor]   medida #76  t=76,110330 s  T=22.34 C
+[sensor]   medida #77  t=77,110345 s  T=22.35 C
+[sensor]   medida #78  t=78,110332 s  T=22.34 C
+[sensor]   medida #79  t=79,110343 s  T=22.34 C
+[sensor]   medida #80  t=80,110330 s  T=22.33 C
+[sensor]   medida #81  t=81,110347 s  T=22.32 C
+[sensor]   medida #82  t=82,110330 s  T=22.33 C
+[sensor]   medida #83  t=83,110343 s  T=22.33 C
+[sensor]   medida #84  t=84,110358 s  T=22.33 C
+[sensor]   medida #85  t=85,110355 s  T=22.33 C
+[sensor]   medida #86  t=86,110329 s  T=22.33 C
+[sensor]   medida #87  t=87,110345 s  T=22.32 C
+[sensor]   medida #88  t=88,110338 s  T=22.34 C
+[sensor]   medida #89  t=89,110352 s  T=22.33 C
+[sensor]   medida #90  t=90,110336 s  T=22.32 C
+
+>>> registro
+registro
+registro: mutex si, espera 0 ms, plazo 10 ms
+  lecturas 630, mezcladas 0
+  plazos vencidos: escritura 0, lectura 0
+> [sensor]   medida #91  t=91,110368 s  T=22.32 C

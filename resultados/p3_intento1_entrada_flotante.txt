@@ -1,0 +1,734 @@
+
+>>> carga parada
+carga parada
+carga: parada
+> [sensor]   medida #338  t=338,110368 s  T=22.14 C
+
+>>> latencia cero
+latencia cero
+latencia: sin muestras desde la ultima puesta a cero
+> [sensor]   medida #339  t=339,110364 s  T=22.13 C
+
+>>> flancos cero
+flancos cero
+flancos: 0 (pulsaciones: 0)
+> [sensor]   medida #340  t=340,110363 s  T=22.13 C
+
+>>> contador cero
+contador cero
+pulsaciones: 0
+> [sensor]   medida #341  t=341,110362 s  T=22.12 C
+[sensor]   medida #342  t=342,110342 s  T=22.13 C
+[sensor]   medida #343  t=343,110363 s  T=22.13 C
+[sensor]   medida #344  t=344,110342 s  T=22.12 C
+[sensor]   medida #345  t=345,110352 s  T=22.12 C
+[sensor]   medida #346  t=346,110364 s  T=22.13 C
+[sensor]   medida #347  t=347,110352 s  T=22.13 C
+[sensor]   medida #348  t=348,110340 s  T=22.12 C
+[sensor]   medida #349  t=349,110374 s  T=22.11 C
+[sensor]   medida #350  t=350,110340 s  T=22.12 C
+[sensor]   medida #351  t=351,110352 s  T=22.11 C
+[sensor]   medida #352  t=352,110347 s  T=22.11 C
+[sensor]   medida #353  t=353,110350 s  T=22.10 C
+[sensor]   medida #354  t=354,110339 s  T=22.11 C
+I (355334) muestreo: resumen listo con la carga en parada: medio 1000,000 ms, jitter 0,000 ms, 0 activaciones tardias
+[sensor]   medida #355  t=355,112349 s  T=22.10 C
+[sensor]   medida #356  t=356,110359 s  T=22.09 C
+[sensor]   medida #357  t=357,110359 s  T=22.10 C
+[sensor]   medida #358  t=358,110340 s  T=22.13 C
+[sensor]   medida #359  t=359,110370 s  T=22.14 C
+[sensor]   medida #360  t=360,110340 s  T=22.14 C
+[sensor]   medida #361  t=361,110360 s  T=22.16 C
+[sensor]   medida #362  t=362,110368 s  T=22.17 C
+[sensor]   medida #363  t=363,110361 s  T=22.18 C
+[sensor]   medida #364  t=364,110341 s  T=22.18 C
+[sensor]   medida #365  t=365,110366 s  T=22.20 C
+[sensor]   medida #366  t=366,110341 s  T=22.21 C
+[sensor]   medida #367  t=367,110361 s  T=22.23 C
+[sensor]   medida #368  t=368,110349 s  T=22.24 C
+[sensor]   medida #369  t=369,110361 s  T=22.25 C
+[sensor]   medida #370  t=370,110341 s  T=22.26 C
+[sensor]   medida #371  t=371,110368 s  T=22.26 C
+[sensor]   medida #372  t=372,110342 s  T=22.28 C
+[sensor]   medida #373  t=373,110359 s  T=22.29 C
+[sensor]   medida #374  t=374,110349 s  T=22.30 C
+[sensor]   medida #375  t=375,110383 s  T=22.31 C
+[sensor]   medida #376  t=376,110347 s  T=22.32 C
+[sensor]   medida #377  t=377,110361 s  T=22.34 C
+[sensor]   medida #378  t=378,110340 s  T=22.35 C
+[sensor]   medida #379  t=379,110363 s  T=22.36 C
+[sensor]   medida #380  t=380,110343 s  T=22.37 C
+[sensor]   medida #381  t=381,110368 s  T=22.38 C
+[sensor]   medida #382  t=382,110343 s  T=22.38 C
+[sensor]   medida #383  t=383,110363 s  T=22.38 C
+[sensor]   medida #384  t=384,110351 s  T=22.36 C
+[sensor]   medida #385  t=385,110361 s  T=22.36 C
+[sensor]   medida #386  t=386,110343 s  T=22.36 C
+[sensor]   medida #387  t=387,110370 s  T=22.36 C
+[sensor]   medida #388  t=388,110360 s  T=22.35 C
+[sensor]   medida #389  t=389,110368 s  T=22.35 C
+[sensor]   medida #390  t=390,110340 s  T=22.34 C
+[sensor]   medida #391  t=391,110381 s  T=22.34 C
+[sensor]   medida #392  t=392,110343 s  T=22.34 C
+[sensor]   medida #393  t=393,110361 s  T=22.33 C
+[sensor]   medida #394  t=394,110343 s  T=22.32 C
+[sensor]   medida #395  t=395,110361 s  T=22.31 C
+[sensor]   medida #396  t=396,110347 s  T=22.31 C
+[sensor]   medida #397  t=397,110359 s  T=22.31 C
+[sensor]   medida #398  t=398,110340 s  T=22.31 C
+[sensor]   medida #399  t=399,110368 s  T=22.30 C
+[sensor]   medida #400  t=400,110340 s  T=22.30 C
+[sensor]   medida #401  t=401,110378 s  T=22.30 C
+[sensor]   medida #402  t=402,110342 s  T=22.31 C
+[sensor]   medida #403  t=403,110365 s  T=22.30 C
+[sensor]   medida #404  t=404,110365 s  T=22.30 C
+I (405334) muestreo: resumen listo con la carga en parada: medio 1000,000 ms, jitter 0,002 ms, 0 activaciones tardias
+[sensor]   medida #405  t=405,112351 s  T=22.30 C
+[sensor]   medida #406  t=406,110346 s  T=22.29 C
+[sensor]   medida #407  t=407,110363 s  T=22.29 C
+[sensor]   medida #408  t=408,110342 s  T=22.30 C
+[sensor]   medida #409  t=409,110361 s  T=22.31 C
+[sensor]   medida #410  t=410,110342 s  T=22.29 C
+[sensor]   medida #411  t=411,110363 s  T=22.30 C
+[sensor]   medida #412  t=412,110342 s  T=22.29 C
+[sensor]   medida #413  t=413,110361 s  T=22.29 C
+[sensor]   medida #414  t=414,110344 s  T=22.30 C
+[sensor]   medida #415  t=415,110363 s  T=22.30 C
+[sensor]   medida #416  t=416,110344 s  T=22.32 C
+[sensor]   medida #417  t=417,110383 s  T=22.34 C
+[sensor]   medida #418  t=418,110342 s  T=22.35 C
+[sensor]   medida #419  t=419,110365 s  T=22.36 C
+[sensor]   medida #420  t=420,110342 s  T=22.38 C
+[sensor]   medida #421  t=421,110363 s  T=22.38 C
+[sensor]   medida #422  t=422,110349 s  T=22.40 C
+[sensor]   medida #423  t=423,110361 s  T=22.41 C
+[sensor]   medida #424  t=424,110338 s  T=22.43 C
+[sensor]   medida #425  t=425,110357 s  T=22.43 C
+[sensor]   medida #426  t=426,110338 s  T=22.43 C
+[pulsador] flanco #1  t=426,120589 s
+[pulsador] flanco #2  t=426,120602 s
+[pulsador] flanco #3  t=426,120613 s
+[pulsador] flanco #4  t=426,127203 s
+[pulsador] flanco #5  t=426,127212 s
+[pulsador] flanco #6  t=426,127216 s
+[pulsador] flanco #7  t=426,127221 s
+[pulsador] flanco #8  t=426,127288 s
+[pulsador] flanco #9  t=426,127308 s
+[pulsador] flanco #10  t=426,127313 s
+[pulsador] flanco #11  t=426,127317 s
+[pulsador] flanco #12  t=426,127322 s
+[pulsador] flanco #13  t=426,127327 s
+[pulsador] flanco #14  t=426,127331 s
+[pulsador] flanco #15  t=426,127336 s
+[pulsador] flanco #16  t=426,127341 s
+[pulsador] flanco #17  t=426,127345 s
+[pulsador] flanco #18  t=426,127350 s
+[pulsador] flanco #19  t=426,127355 s
+[pulsador] flanco #20  t=426,127364 s
+[pulsador] flanco #21  t=426,127373 s
+[pulsador] flanco #22  t=426,127378 s
+[pulsador] flanco #23  t=426,127382 s
+[pulsador] flanco #24  t=426,127387 s
+[pulsador] flanco #25  t=426,127403 s
+[pulsador] flanco #26  t=426,127408 s
+[pulsador] flanco #27  t=426,127412 s
+[pulsador] flanco #28  t=426,127417 s
+[pulsador] flanco #29  t=426,127422 s
+[pulsador] flanco #30  t=426,127426 s
+[pulsador] flanco #31  t=426,127431 s
+[pulsador] flanco #32  t=426,127436 s
+[pulsador] flanco #33  t=426,127440 s
+[pulsador] flanco #34  t=426,127445 s
+[pulsador] flanco #35  t=426,127450 s
+[pulsador] flanco #36  t=426,127454 s
+[pulsador] flanco #38  t=426,140736 s
+[pulsador] flanco #39  t=426,140741 s
+[pulsador] flanco #40  t=426,140746 s
+[pulsador] flanco #49  t=426,142743 s
+[pulsador] flanco #50  t=426,142752 s
+[pulsador] flanco #51  t=426,142756 s
+[pulsador] flanco #76  t=426,160791 s
+[pulsador] flanco #77  t=426,160800 s
+[pulsador] flanco #78  t=426,160805 s
+[pulsador] flanco #79  t=426,160809 s
+[pulsador] flanco #119  t=426,180875 s
+[pulsador] flanco #120  t=426,180880 s
+[pulsador] flanco #121  t=426,180884 s
+[pulsador] flanco #122  t=426,180889 s
+[pulsador] flanco #123  t=426,180894 s
+[pulsador] flanco #128  t=426,182521 s
+[pulsador] flanco #129  t=426,182530 s
+[pulsador] flanco #130  t=426,182534 s
+[pulsador] flanco #159  t=426,200880 s
+[pulsador] flanco #160  t=426,200889 s
+[pulsador] flanco #161  t=426,200894 s
+[pulsador] flanco #162  t=426,200898 s
+[pulsador] flanco #197  t=426,220876 s
+[pulsador] flanco #198  t=426,220880 s
+[pulsador] flanco #199  t=426,220885 s
+[pulsador] flanco #200  t=426,220889 s
+[pulsador] flanco #217  t=426,222520 s
+[pulsador] flanco #218  t=426,222529 s
+[pulsador] flanco #219  t=426,222533 s
+[pulsador] flanco #235  t=426,240891 s
+[pulsador] flanco #236  t=426,240900 s
+[pulsador] flanco #237  t=426,240904 s
+[pulsador] flanco #238  t=426,240909 s
+[pulsador] flanco #239  t=426,240914 s
+[pulsador] flanco #263  t=426,260783 s
+[pulsador] flanco #264  t=426,260787 s
+[pulsador] flanco #265  t=426,260794 s
+[pulsador] flanco #266  t=426,260799 s
+[pulsador] flanco #269  t=426,262617 s
+[pulsador] flanco #270  t=426,262626 s
+[pulsador] flanco #291  t=426,280457 s
+[pulsador] flanco #292  t=426,280466 s
+[pulsador] flanco #293  t=426,280471 s
+[pulsador] flanco #294  t=426,280476 s
+[pulsador] flanco #295  t=426,280480 s
+[pulsador] flanco #296  t=426,280485 s
+[pulsador] flanco #317  t=426,300217 s
+[pulsador] flanco #318  t=426,300222 s
+[pulsador] flanco #319  t=426,300227 s
+[pulsador] flanco #320  t=426,300231 s
+[pulsador] flanco #322  t=426,302998 s
+[pulsador] flanco #323  t=426,303007 s
+[pulsador] flanco #329  t=426,319825 s
+I (426649) pulsador: pulsacion 1
+[pulsador] flanco #330  t=426,319834 s
+I (426659) salida: modo 10 %: ciclo de trabajo 819
+[pulsador] flanco #331  t=426,319839 s
+[pulsador] flanco #332  t=426,319844 s
+[pulsador] flanco #333  t=426,319848 s
+[pulsador] flanco #334  t=426,319853 s
+[pulsador] flanco #349  t=426,339326 s
+[pulsador] flanco #350  t=426,339330 s
+[pulsador] flanco #351  t=426,339335 s
+[pulsador] flanco #352  t=426,339340 s
+I (426688) pulsador: pulsacion 2
+[pulsador] flanco #353  t=426,344671 s
+I (426699) salida: modo 50 %: ciclo de trabajo 4096
+[pulsador] flanco #354  t=426,344687 s
+[pulsador] flanco #355  t=426,344691 s
+[pulsador] flanco #356  t=426,344696 s
+[pulsador] flanco #398  t=426,360267 s
+[pulsador] flanco #399  t=426,360276 s
+[pulsador] flanco #400  t=426,372629 s
+[pulsador] flanco #401  t=426,380425 s
+[pulsador] flanco #402  t=426,392591 s
+[pulsador] flanco #403  t=426,400433 s
+I (426728) pulsador: pulsacion 3
+[pulsador] flanco #404  t=426,412575 s
+I (426739) salida: modo 100 %: ciclo de trabajo 8192
+[pulsador] flanco #405  t=426,420432 s
+[pulsador] flanco #406  t=426,432507 s
+[pulsador] flanco #407  t=426,432516 s
+[pulsador] flanco #408  t=426,432542 s
+[pulsador] flanco #409  t=426,440342 s
+[pulsador] flanco #410  t=426,440437 s
+[pulsador] flanco #411  t=426,452507 s
+[pulsador] flanco #412  t=426,452542 s
+I (426769) pulsador: pulsacion 4
+[pulsador] flanco #413  t=426,460342 s
+I (426780) salida: modo transicion: de 100 a 0 % y vuelta, 1500 ms cada una
+[pulsador] flanco #414  t=426,460453 s
+[pulsador] flanco #415  t=426,472448 s
+[pulsador] flanco #416  t=426,472591 s
+[pulsador] flanco #417  t=426,480422 s
+[pulsador] flanco #418  t=426,492430 s
+[pulsador] flanco #419  t=426,492434 s
+[pulsador] flanco #420  t=426,492579 s
+I (426808) pulsador: pulsacion 5
+[pulsador] flanco #421  t=426,500322 s
+I (426820) salida: modo 0 %: ciclo de trabajo 0
+[pulsador] flanco #422  t=426,500329 s
+[pulsador] flanco #423  t=426,500334 s
+[pulsador] flanco #424  t=426,500422 s
+[pulsador] flanco #425  t=426,500475 s
+[pulsador] flanco #426  t=426,512572 s
+[pulsador] flanco #427  t=426,520445 s
+[pulsador] flanco #428  t=426,520451 s
+[pulsador] flanco #429  t=426,532584 s
+[pulsador] flanco #430  t=426,540473 s
+I (426849) pulsador: pulsacion 6
+[pulsador] flanco #431  t=426,552521 s
+I (426861) salida: modo 10 %: ciclo de trabajo 819
+[pulsador] flanco #432  t=426,552575 s
+[pulsador] flanco #433  t=426,552581 s
+[pulsador] flanco #434  t=426,560381 s
+[pulsador] flanco #435  t=426,572521 s
+[pulsador] flanco #436  t=426,572577 s
+[pulsador] flanco #437  t=426,580372 s
+I (426888) pulsador: pulsacion 7
+[pulsador] flanco #438  t=426,592605 s
+I (426889) salida: modo 50 %: ciclo de trabajo 4096
+[pulsador] flanco #439  t=426,600472 s
+[pulsador] flanco #440  t=426,612604 s
+[pulsador] flanco #441  t=426,620472 s
+[pulsador] flanco #442  t=426,620476 s
+[pulsador] flanco #443  t=426,632542 s
+[pulsador] flanco #444  t=426,640485 s
+[pulsador] flanco #445  t=426,652543 s
+[pulsador] flanco #446  t=426,660349 s
+I (426928) pulsador: pulsacion 8
+[pulsador] flanco #447  t=426,660422 s
+I (426929) salida: modo 100 %: ciclo de trabajo 8192
+[pulsador] flanco #448  t=426,660485 s
+[pulsador] flanco #449  t=426,672464 s
+[pulsador] flanco #450  t=426,672473 s
+[pulsador] flanco #451  t=426,672605 s
+[pulsador] flanco #452  t=426,680364 s
+[pulsador] flanco #453  t=426,680423 s
+[pulsador] flanco #454  t=426,680496 s
+[pulsador] flanco #455  t=426,692453 s
+I (426968) pulsador: pulsacion 9
+[pulsador] flanco #456  t=426,692589 s
+I (426969) salida: modo transicion: de 100 a 0 % y vuelta, 1500 ms cada una
+[pulsador] flanco #457  t=426,700477 s
+[pulsador] flanco #458  t=426,712558 s
+[pulsador] flanco #459  t=426,720512 s
+[pulsador] flanco #460  t=426,732596 s
+[pulsador] flanco #461  t=426,740422 s
+[pulsador] flanco #462  t=426,740521 s
+[pulsador] flanco #463  t=426,752520 s
+[pulsador] flanco #464  t=426,752596 s
+I (427008) pulsador: pulsacion 10
+[pulsador] flanco #465  t=426,752602 s
+I (427010) salida: modo 0 %: ciclo de trabajo 0
+[pulsador] flanco #466  t=426,760425 s
+[pulsador] flanco #467  t=426,760519 s
+[pulsador] flanco #468  t=426,772518 s
+[pulsador] flanco #469  t=426,772613 s
+[pulsador] flanco #470  t=426,780495 s
+[pulsador] flanco #471  t=426,780504 s
+[pulsador] flanco #472  t=426,792631 s
+[pulsador] flanco #473  t=426,792640 s
+[pulsador] flanco #474  t=426,800510 s
+I (427049) pulsador: pulsacion 11
+[pulsador] flanco #475  t=426,812633 s
+I (427050) salida: modo 10 %: ciclo de trabajo 819
+[until 10 x 'pulsacion \d+': visto]
+
+[pulsador] flanco #476  t=426,820496 s
+[pulsador] flanco #477  t=426,832542 s
+[pulsador] flanco #478  t=426,832554 s
+[pulsador] flanco #479  t=426,840505 s
+[pulsador] flanco #480  t=426,852551 s
+I (427088) pulsador: pulsacion 12
+I (427089) salida: modo 50 %: ciclo de trabajo 4096
+[pulsador] flanco #481  t=426,860399 s
+[pulsador] flanco #482  t=426,860422 s
+[pulsador] flanco #483  t=426,872622 s
+[pulsador] flanco #484  t=426,880383 s
+[pulsador] flanco #485  t=426,880392 s
+[pulsador] flanco #486  t=426,880422 s
+[pulsador] flanco #487  t=426,880516 s
+I (427129) pulsador: pulsacion 13
+[pulsador] flanco #488  t=426,892622 s
+I (427129) salida: modo 100 %: ciclo de trabajo 8192
+[pulsador] flanco #489  t=426,900488 s
+[pulsador] flanco #490  t=426,912646 s
+[pulsador] flanco #491  t=426,920503 s
+[pulsador] flanco #492  t=426,932644 s
+I (427169) pulsador: pulsacion 14
+I (427169) salida: modo transicion: de 100 a 0 % y vuelta, 1500 ms cada una
+[pulsador] flanco #493  t=426,940430 s
+[pulsador] flanco #494  t=426,940523 s
+[pulsador] flanco #495  t=426,952520 s
+[pulsador] flanco #496  t=426,952625 s
+[pulsador] flanco #497  t=426,960431 s
+[pulsador] flanco #498  t=426,960520 s
+[pulsador] flanco #499  t=426,972518 s
+[pulsador] flanco #500  t=426,972643 s
+[pulsador] flanco #501  t=426,980437 s
+[pulsador] flanco #502  t=426,980516 s
+[pulsador] flanco #503  t=426,992515 s
+[pulsador] flanco #504  t=426,992640 s
+[pulsador] flanco #505  t=427,000438 s
+[pulsador] flanco #506  t=427,000445 s
+[pulsador] flanco #507  t=427,000514 s
+[pulsador] flanco #508  t=427,012513 s
+[pulsador] flanco #509  t=427,012645 s
+[pulsador] flanco #510  t=427,020408 s
+[pulsador] flanco #511  t=427,020420 s
+[pulsador] flanco #512  t=427,020512 s
+[pulsador] flanco #513  t=427,032510 s
+[pulsador] flanco #514  t=427,032655 s
+[pulsador] flanco #515  t=427,040433 s
+[pulsador] flanco #516  t=427,040441 s
+[pulsador] flanco #517  t=427,040510 s
+[pulsador] flanco #518  t=427,052508 s
+[pulsador] flanco #519  t=427,052516 s
+[pulsador] flanco #520  t=427,052656 s
+[pulsador] flanco #521  t=427,060484 s
+[pulsador] flanco #522  t=427,060508 s
+[pulsador] flanco #523  t=427,072700 s
+[pulsador] flanco #524  t=427,080504 s
+[pulsador] flanco #525  t=427,092683 s
+I (427329) pulsador: pulsacion 15
+I (427329) salida: modo 0 %: ciclo de trabajo 0
+[pulsador] flanco #526  t=427,100545 s
+[sensor]   medida #427  t=427,110467 s  T=22.44 C
+[pulsador] flanco #527  t=427,112700 s
+[pulsador] flanco #528  t=427,120543 s
+[pulsador] flanco #529  t=427,132705 s
+[pulsador] flanco #530  t=427,132713 s
+I (427369) pulsador: pulsacion 16
+I (427370) salida: modo 10 %: ciclo de trabajo 819
+[pulsador] flanco #531  t=427,140542 s
+[pulsador] flanco #532  t=427,140554 s
+[pulsador] flanco #533  t=427,152624 s
+[pulsador] flanco #534  t=427,152743 s
+[pulsador] flanco #535  t=427,160542 s
+[pulsador] flanco #536  t=427,160557 s
+[pulsador] flanco #537  t=427,160562 s
+[pulsador] flanco #538  t=427,172615 s
+[pulsador] flanco #539  t=427,172623 s
+I (427409) pulsador: pulsacion 17
+[pulsador] flanco #540  t=427,172744 s
+I (427409) salida: modo 50 %: ciclo de trabajo 4096
+[pulsador] flanco #541  t=427,192622 s
+[pulsador] flanco #542  t=427,192735 s
+[pulsador] flanco #543  t=427,212515 s
+[pulsador] flanco #544  t=427,212523 s
+I (427449) pulsador: pulsacion 18
+[pulsador] flanco #545  t=427,212622 s
+I (427449) salida: modo 100 %: ciclo de trabajo 8192
+[pulsador] flanco #546  t=427,220552 s
+[pulsador] flanco #547  t=427,232449 s
+[pulsador] flanco #548  t=427,239924 s
+[pulsador] flanco #549  t=427,252446 s
+I (427488) pulsador: pulsacion 19
+[pulsador] flanco #550  t=427,252454 s
+I (427489) salida: modo transicion: de 100 a 0 % y vuelta, 1500 ms cada una
+[pulsador] flanco #551  t=427,259837 s
+[pulsador] flanco #552  t=427,259924 s
+[pulsador] flanco #553  t=427,272320 s
+[pulsador] flanco #554  t=427,272445 s
+[pulsador] flanco #555  t=427,272451 s
+[pulsador] flanco #556  t=427,279852 s
+[pulsador] flanco #557  t=427,279857 s
+[pulsador] flanco #558  t=427,279919 s
+[pulsador] flanco #559  t=427,292518 s
+[pulsador] flanco #560  t=427,292525 s
+[pulsador] flanco #561  t=427,292678 s
+[pulsador] flanco #562  t=427,292687 s
+[pulsador] flanco #563  t=427,300437 s
+[pulsador] flanco #564  t=427,300517 s
+[pulsador] flanco #565  t=427,312515 s
+[pulsador] flanco #566  t=427,312527 s
+[pulsador] flanco #567  t=427,312681 s
+[pulsador] flanco #568  t=427,312687 s
+[pulsador] flanco #569  t=427,320467 s
+[pulsador] flanco #570  t=427,320471 s
+[pulsador] flanco #571  t=427,320514 s
+[pulsador] flanco #572  t=427,332690 s
+[pulsador] flanco #573  t=427,332699 s
+[pulsador] flanco #574  t=427,340486 s
+[pulsador] flanco #575  t=427,340512 s
+[pulsador] flanco #576  t=427,352696 s
+[pulsador] flanco #577  t=427,360486 s
+[pulsador] flanco #578  t=427,360510 s
+[pulsador] flanco #579  t=427,372692 s
+I (427609) pulsador: pulsacion 20
+I (427609) salida: modo 0 %: ciclo de trabajo 0
+[pulsador] flanco #580  t=427,380533 s
+[pulsador] flanco #581  t=427,392697 s
+[pulsador] flanco #582  t=427,400539 s
+[pulsador] flanco #583  t=427,412697 s
+[pulsador] flanco #584  t=427,412705 s
+I (427649) pulsador: pulsacion 21
+I (427650) salida: modo 10 %: ciclo de trabajo 819
+[pulsador] flanco #585  t=427,420542 s
+[pulsador] flanco #586  t=427,420554 s
+[pulsador] flanco #587  t=427,432615 s
+[pulsador] flanco #588  t=427,432628 s
+[pulsador] flanco #589  t=427,432742 s
+[pulsador] flanco #590  t=427,452617 s
+[pulsador] flanco #591  t=427,452625 s
+I (427689) pulsador: pulsacion 22
+[pulsador] flanco #592  t=427,452733 s
+I (427689) salida: modo 50 %: ciclo de trabajo 4096
+[pulsador] flanco #593  t=427,472622 s
+[pulsador] flanco #594  t=427,492622 s
+I (427729) pulsador: pulsacion 23
+I (427729) salida: modo 100 %: ciclo de trabajo 8192
+[pulsador] flanco #595  t=427,500519 s
+[pulsador] flanco #596  t=427,512688 s
+[pulsador] flanco #597  t=427,520525 s
+[pulsador] flanco #598  t=427,532693 s
+I (427769) pulsador: pulsacion 24
+I (427769) salida: modo transicion: de 100 a 0 % y vuelta, 1500 ms cada una
+[pulsador] flanco #599  t=427,540477 s
+[pulsador] flanco #600  t=427,540489 s
+[pulsador] flanco #601  t=427,540526 s
+[pulsador] flanco #602  t=427,552687 s
+[pulsador] flanco #603  t=427,560480 s
+[pulsador] flanco #604  t=427,560519 s
+[pulsador] flanco #605  t=427,572702 s
+I (427809) pulsador: pulsacion 25
+I (427809) salida: modo 0 %: ciclo de trabajo 0
+[pulsador] flanco #606  t=427,580546 s
+[pulsador] flanco #607  t=427,580558 s
+[pulsador] flanco #608  t=427,592703 s
+[pulsador] flanco #609  t=427,592715 s
+[pulsador] flanco #610  t=427,600531 s
+[pulsador] flanco #611  t=427,600540 s
+[pulsador] flanco #612  t=427,612700 s
+[pulsador] flanco #613  t=427,612708 s
+I (427849) pulsador: pulsacion 26
+I (427850) salida: modo 10 %: ciclo de trabajo 819
+[pulsador] flanco #614  t=427,620542 s
+[pulsador] flanco #615  t=427,632658 s
+[pulsador] flanco #616  t=427,632742 s
+[pulsador] flanco #617  t=427,652663 s
+[pulsador] flanco #618  t=427,652671 s
+I (427889) pulsador: pulsacion 27
+[pulsador] flanco #619  t=427,652742 s
+I (427889) salida: modo 50 %: ciclo de trabajo 4096
+[pulsador] flanco #620  t=427,672622 s
+[pulsador] flanco #621  t=427,672745 s
+[pulsador] flanco #622  t=427,672751 s
+[pulsador] flanco #623  t=427,692622 s
+[pulsador] flanco #624  t=427,692742 s
+I (427929) pulsador: pulsacion 28
+I (427929) salida: modo 100 %: ciclo de trabajo 8192
+[pulsador] flanco #625  t=427,700544 s
+[pulsador] flanco #626  t=427,712727 s
+[pulsador] flanco #627  t=427,712739 s
+[pulsador] flanco #628  t=427,732728 s
+I (427969) pulsador: pulsacion 29
+I (427969) salida: modo transicion: de 100 a 0 % y vuelta, 1500 ms cada una
+[pulsador] flanco #629  t=427,740500 s
+[pulsador] flanco #630  t=427,740522 s
+[pulsador] flanco #631  t=427,752711 s
+[pulsador] flanco #632  t=427,760519 s
+[pulsador] flanco #633  t=427,772716 s
+[pulsador] flanco #634  t=427,772723 s
+I (428009) pulsador: pulsacion 30
+I (428010) salida: modo 0 %: ciclo de trabajo 0
+[pulsador] flanco #635  t=427,780538 s
+[pulsador] flanco #636  t=427,792727 s
+[pulsador] flanco #637  t=427,800534 s
+[pulsador] flanco #638  t=427,812708 s
+I (428049) pulsador: pulsacion 31
+I (428049) salida: modo 10 %: ciclo de trabajo 819
+[pulsador] flanco #639  t=427,820542 s
+[pulsador] flanco #640  t=427,832653 s
+[pulsador] flanco #641  t=427,832742 s
+[pulsador] flanco #642  t=427,840515 s
+[pulsador] flanco #643  t=427,852656 s
+[pulsador] flanco #644  t=427,852743 s
+I (428089) pulsador: pulsacion 32
+I (428089) salida: modo 50 %: ciclo de trabajo 4096
+[pulsador] flanco #645  t=427,860373 s
+[pulsador] flanco #646  t=427,860423 s
+[pulsador] flanco #647  t=427,860480 s
+[pulsador] flanco #648  t=427,872622 s
+[pulsador] flanco #649  t=427,880376 s
+[pulsador] flanco #650  t=427,880385 s
+[pulsador] flanco #651  t=427,880422 s
+[pulsador] flanco #652  t=427,880483 s
+I (428129) pulsador: pulsacion 33
+[pulsador] flanco #653  t=427,892622 s
+I (428129) salida: modo 100 %: ciclo de trabajo 8192
+[pulsador] flanco #654  t=427,900462 s
+[pulsador] flanco #655  t=427,912694 s
+[pulsador] flanco #656  t=427,920454 s
+[pulsador] flanco #657  t=427,932696 s
+I (428169) pulsador: pulsacion 34
+I (428169) salida: modo transicion: de 100 a 0 % y vuelta, 1500 ms cada una
+[pulsador] flanco #658  t=427,940415 s
+[pulsador] flanco #659  t=427,940521 s
+[pulsador] flanco #660  t=427,952682 s
+[pulsador] flanco #661  t=427,960410 s
+[pulsador] flanco #662  t=427,972664 s
+I (428209) pulsador: pulsacion 35
+I (428209) salida: modo 0 %: ciclo de trabajo 0
+[pulsador] flanco #663  t=427,980524 s
+[pulsador] flanco #664  t=427,992712 s
+[pulsador] flanco #665  t=428,000524 s
+[pulsador] flanco #666  t=428,012711 s
+I (428249) pulsador: pulsacion 36
+I (428249) salida: modo 10 %: ciclo de trabajo 819
+[pulsador] flanco #667  t=428,020500 s
+[pulsador] flanco #668  t=428,032672 s
+[pulsador] flanco #669  t=428,032742 s
+[pulsador] flanco #670  t=428,040496 s
+[pulsador] flanco #671  t=428,052666 s
+[pulsador] flanco #672  t=428,052743 s
+I (428289) pulsador: pulsacion 37
+I (428289) salida: modo 50 %: ciclo de trabajo 4096
+[pulsador] flanco #673  t=428,060419 s
+[pulsador] flanco #674  t=428,060431 s
+[pulsador] flanco #675  t=428,060517 s
+[pulsador] flanco #676  t=428,072622 s
+[pulsador] flanco #677  t=428,072634 s
+[pulsador] flanco #678  t=428,072736 s
+[pulsador] flanco #679  t=428,092642 s
+[pulsador] flanco #680  t=428,092650 s
+I (428329) pulsador: pulsacion 38
+[pulsador] flanco #681  t=428,092751 s
+I (428329) salida: modo 100 %: ciclo de trabajo 8192
+[pulsador] flanco #682  t=428,100504 s
+[sensor]   medida #428  t=428,110491 s  T=22.44 C
+[pulsador] flanco #683  t=428,112740 s
+[pulsador] flanco #684  t=428,120508 s
+[pulsador] flanco #685  t=428,132741 s
+I (428369) pulsador: pulsacion 39
+I (428369) salida: modo transicion: de 100 a 0 % y vuelta, 1500 ms cada una
+[pulsador] flanco #686  t=428,140469 s
+[pulsador] flanco #687  t=428,140524 s
+[pulsador] flanco #688  t=428,152718 s
+[pulsador] flanco #689  t=428,152731 s
+[pulsador] flanco #690  t=428,160468 s
+[pulsador] flanco #691  t=428,160519 s
+[pulsador] flanco #692  t=428,172718 s
+[pulsador] flanco #693  t=428,172725 s
+I (428409) pulsador: pulsacion 40
+I (428410) salida: modo 0 %: ciclo de trabajo 0
+[pulsador] flanco #694  t=428,180519 s
+[pulsador] flanco #695  t=428,180531 s
+[pulsador] flanco #696  t=428,192745 s
+[pulsador] flanco #697  t=428,200520 s
+[pulsador] flanco #698  t=428,212742 s
+[pulsador] flanco #699  t=428,212750 s
+I (428449) pulsador: pulsacion 41
+I (428450) salida: modo 10 %: ciclo de trabajo 819
+[pulsador] flanco #700  t=428,220503 s
+[pulsador] flanco #701  t=428,232672 s
+[pulsador] flanco #702  t=428,232742 s
+[pulsador] flanco #703  t=428,240469 s
+[pulsador] flanco #704  t=428,252647 s
+[pulsador] flanco #705  t=428,252741 s
+I (428489) pulsador: pulsacion 42
+I (428489) salida: modo 50 %: ciclo de trabajo 4096
+[pulsador] flanco #706  t=428,260377 s
+[pulsador] flanco #707  t=428,260427 s
+[pulsador] flanco #708  t=428,272622 s
+[pulsador] flanco #709  t=428,280355 s
+[pulsador] flanco #710  t=428,280422 s
+[pulsador] flanco #711  t=428,280455 s
+[pulsador] flanco #712  t=428,292622 s
+I (428529) pulsador: pulsacion 43
+I (428529) salida: modo 100 %: ciclo de trabajo 8192
+[pulsador] flanco #713  t=428,300405 s
+[pulsador] flanco #714  t=428,312673 s
+[pulsador] flanco #715  t=428,320386 s
+[pulsador] flanco #716  t=428,332655 s
+I (428569) pulsador: pulsacion 44
+I (428569) salida: modo transicion: de 100 a 0 % y vuelta, 1500 ms cada una
+[pulsador] flanco #717  t=428,340303 s
+[pulsador] flanco #718  t=428,340322 s
+[pulsador] flanco #719  t=428,352639 s
+[pulsador] flanco #720  t=428,360284 s
+[pulsador] flanco #721  t=428,360320 s
+[pulsador] flanco #722  t=428,372623 s
+I (428609) pulsador: pulsacion 45
+I (428609) salida: modo 0 %: ciclo de trabajo 0
+[pulsador] flanco #723  t=428,380301 s
+[pulsador] flanco #724  t=428,392615 s
+[pulsador] flanco #725  t=428,400290 s
+[pulsador] flanco #726  t=428,412612 s
+I (428649) pulsador: pulsacion 46
+I (428649) salida: modo 10 %: ciclo de trabajo 819
+[pulsador] flanco #727  t=428,420280 s
+[pulsador] flanco #728  t=428,432622 s
+[pulsador] flanco #729  t=428,440342 s
+[pulsador] flanco #730  t=428,440385 s
+[pulsador] flanco #731  t=428,452633 s
+[pulsador] flanco #732  t=428,452723 s
+I (428689) pulsador: pulsacion 47
+I (428689) salida: modo 50 %: ciclo de trabajo 4096
+[pulsador] flanco #733  t=428,460422 s
+[pulsador] flanco #734  t=428,472622 s
+[pulsador] flanco #735  t=428,480422 s
+[pulsador] flanco #736  t=428,492622 s
+I (428729) pulsador: pulsacion 48
+I (428729) salida: modo 100 %: ciclo de trabajo 8192
+[pulsador] flanco #737  t=428,500363 s
+[pulsador] flanco #738  t=428,512669 s
+[pulsador] flanco #739  t=428,520362 s
+[pulsador] flanco #740  t=428,520371 s
+[pulsador] flanco #741  t=428,532666 s
+I (428769) pulsador: pulsacion 49
+I (428769) salida: modo transicion: de 100 a 0 % y vuelta, 1500 ms cada una
+[pulsador] flanco #742  t=428,540322 s
+[pulsador] flanco #743  t=428,540341 s
+[pulsador] flanco #744  t=428,552655 s
+I (428809) pulsador: pulsacion 50
+I (428809) salida: modo 0 %: ciclo de trabajo 0
+
+>>> latencia
+latencia
+latencia: 140 muestras, minima 7 us, media 24 us, maxima 150 us (tick: 1000 us)
+> [sensor]   medida #429  t=429,110389 s  T=22.46 C
+[pulsador] flanco #745  t=429,292448 s
+[pulsador] flanco #746  t=429,299691 s
+[pulsador] flanco #747  t=429,312460 s
+I (429548) pulsador: pulsacion 51
+I (429549) salida: modo 10 %: ciclo de trabajo 819
+[pulsador] flanco #748  t=429,319699 s
+[pulsador] flanco #749  t=429,332433 s
+[pulsador] flanco #750  t=429,339705 s
+[pulsador] flanco #751  t=429,352440 s
+I (429588) pulsador: pulsacion 52
+I (429589) salida: modo 50 %: ciclo de trabajo 4096
+[pulsador] flanco #752  t=429,359720 s
+[pulsador] flanco #753  t=429,372422 s
+[pulsador] flanco #754  t=429,392422 s
+I (429628) pulsador: pulsacion 53
+I (429629) salida: modo 100 %: ciclo de trabajo 8192
+[pulsador] flanco #755  t=429,399720 s
+[pulsador] flanco #756  t=429,412476 s
+[pulsador] flanco #757  t=429,432477 s
+I (429668) pulsador: pulsacion 54
+I (429669) salida: modo transicion: de 100 a 0 % y vuelta, 1500 ms cada una
+[pulsador] flanco #758  t=429,439712 s
+[pulsador] flanco #759  t=429,439724 s
+[pulsador] flanco #760  t=429,452469 s
+[pulsador] flanco #761  t=429,459706 s
+[pulsador] flanco #762  t=429,459722 s
+[pulsador] flanco #763  t=429,472474 s
+I (429708) pulsador: pulsacion 55
+I (429709) salida: modo 0 %: ciclo de trabajo 0
+[pulsador] flanco #764  t=429,479733 s
+[pulsador] flanco #765  t=429,492492 s
+[pulsador] flanco #766  t=429,499733 s
+[pulsador] flanco #767  t=429,512493 s
+I (429748) pulsador: pulsacion 56
+I (429749) salida: modo 10 %: ciclo de trabajo 819
+[pulsador] flanco #768  t=429,519742 s
+[pulsador] flanco #769  t=429,532466 s
+[pulsador] flanco #770  t=429,532525 s
+[pulsador] flanco #771  t=429,539742 s
+[pulsador] flanco #772  t=429,552469 s
+I (429788) pulsador: pulsacion 57
+[pulsador] flanco #773  t=429,552527 s
+I (429789) salida: modo 50 %: ciclo de trabajo 4096
+[pulsador] flanco #774  t=429,572453 s
+[pulsador] flanco #775  t=429,572522 s
+[pulsador] flanco #776  t=429,592453 s
+I (429828) pulsador: pulsacion 58
+[pulsador] flanco #777  t=429,592522 s
+I (429829) salida: modo 100 %: ciclo de trabajo 8192
+[pulsador] flanco #778  t=429,599725 s
+[pulsador] flanco #779  t=429,612503 s
+[pulsador] flanco #780  t=429,619737 s
+[pulsador] flanco #781  t=429,622224 s
+I (429868) pulsador: pulsacion 59
+I (429868) salida: modo transicion: de 100 a 0 % y vuelta, 1500 ms cada una
+
+>>> flancos
+flancos
+flancos: 781 (pulsaciones: 59)
+> [sensor]   medida #430  t=430,110396 s  T=22.48 C
+
+>>> cola
+cola
+cola de sucesos: longitud 32, ocupacion maxima 32, ahora 0
+  sensor:  430 envios, 0 fallidos
+  rutina:  781 envios, 295 fallidos
+  guardiana: 916 recibidos
+  comprobacion: envios - fallidos = 916; recibidos + en cola = 916
+> [sensor]   medida #431  t=431,110378 s  T=22.54 C

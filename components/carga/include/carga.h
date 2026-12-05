@@ -5,7 +5,9 @@
  * de duración fija y un bloqueo hasta el ciclo siguiente. Cada una cuenta el trabajo que hace, en
  * milisegundos de procesador, y una tarea de informe escribe cada segundo
  * cuánto ha avanzado cada una. La misma carga sirve para medir en P2 y en P4
- * cómo afecta a lo que comparte su núcleo.
+ * cómo afecta a lo que comparte su núcleo, y su unidad de trabajo,
+ * carga_trabajar_ms(), es el trabajo de las tareas de la prueba de inversión
+ * del Taller 3.
  *
  * Cuatro modos, que se cambian en ejecución:
  *   parada     las dos bloqueadas: sin carga;
@@ -51,3 +53,9 @@ const char *carga_nombre_modo(carga_modo_t modo);
 /* Milisegundos de cálculo acumulados por cada tarea desde el arranque:
  * 0 es carga_a y 1 es carga_b. */
 uint32_t carga_trabajo_ms(int tarea);
+
+/* Trabaja «ms» milisegundos de procesador propio, en espera activa, sin
+ * bloquearse. El tiempo en que se ejecutan otras tareas no cuenta: en tiempo
+ * de reloj dura eso más lo que la interrumpan. No toca las cuentas de la
+ * carga. */
+void carga_trabajar_ms(uint32_t ms);

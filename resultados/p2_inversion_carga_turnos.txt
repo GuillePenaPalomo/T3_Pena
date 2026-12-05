@@ -1,0 +1,35 @@
+
+>>> carga turnos
+carga turnos
+carga: turnos
+> I (300286) carga: turnos: carga_a +169 ms  carga_b +182 ms de calculo en el ultimo segundo
+[sensor]   medida #300  t=300,110379 s  T=22.15 C
+I (301286) carga: turnos: carga_a +211 ms  carga_b +232 ms de calculo en el ultimo segundo
+[sensor]   medida #301  t=301,110353 s  T=22.15 C
+I (302286) carga: turnos: carga_a +210 ms  carga_b +229 ms de calculo en el ultimo segundo
+[sensor]   medida #302  t=302,110327 s  T=22.14 C
+
+>>> inversion semaforo 50 100
+inversion semaforo 50 100
+inversion con semaforo binario: trabajo de la baja 50 ms, calculo de la media 100 ms
+  prioridad de la baja: 1 mientras la alta espera, 1 despues de devolver
+  espera de la alta: 150,343 ms
+  la baja tuvo el cerrojo: 150,350 ms
+  la media, desde que la alta pidio el cerrojo: empieza en 0,041 ms y termina en 100,192 ms
+> I (303286) carga: turnos: carga_a +213 ms  carga_b +232 ms de calculo en el ultimo segundo
+[sensor]   medida #303  t=303,110338 s  T=22.15 C
+
+>>> inversion mutex 50 100
+inversion mutex 50 100
+inversion con mutex: trabajo de la baja 50 ms, calculo de la media 100 ms
+  prioridad de la baja: 3 mientras la alta espera, 1 despues de devolver
+  espera de la alta: 50,141 ms
+  la baja tuvo el cerrojo: 50,137 ms
+  la media, desde que la alta pidio el cerrojo: empieza en 50,177 ms y termina en 150,331 ms
+> I (304286) carga: turnos: carga_a +214 ms  carga_b +234 ms de calculo en el ultimo segundo
+[sensor]   medida #304  t=304,110415 s  T=22.15 C
+
+>>> carga parada
+carga parada
+carga: parada
+> [sensor]   medida #305  t=305,110359 s  T=22.15 C
