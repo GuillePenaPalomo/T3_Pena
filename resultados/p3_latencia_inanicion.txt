@@ -1,0 +1,203 @@
+
+>>> carga inanicion
+carga inanicion
+carga: inanicion
+> I (623286) carga: inanicion: carga_a +0 ms  carga_b +794 ms de calculo en el ultimo segundo
+[sensor]   medida #623  t=623,110345 s  T=22.58 C
+
+>>> latencia cero
+latencia cero
+latencia: sin muestras desde la ultima puesta a cero
+> I (624286) carga: inanicion: carga_a +0 ms  carga_b +990 ms de calculo en el ultimo segundo
+[sensor]   medida #624  t=624,110337 s  T=22.57 C
+
+>>> flancos cero
+flancos cero
+flancos: 0 (pulsaciones: 10)
+> I (625286) carga: inanicion: carga_a +0 ms  carga_b +991 ms de calculo en el ultimo segundo
+[sensor]   medida #625  t=625,110322 s  T=22.57 C
+
+>>> contador cero
+contador cero
+pulsaciones: 0
+> I (626286) carga: inanicion: carga_a +0 ms  carga_b +990 ms de calculo en el ultimo segundo
+[sensor]   medida #626  t=626,110330 s  T=22.56 C
+I (627286) carga: inanicion: carga_a +0 ms  carga_b +992 ms de calculo en el ultimo segundo
+[sensor]   medida #627  t=627,110321 s  T=22.56 C
+E (627485) task_wdt: Task watchdog got triggered. The following tasks/users did not reset the watchdog in time:
+E (627485) task_wdt:  - IDLE0 (CPU 0)
+E (627485) task_wdt: Tasks currently running:
+E (627485) task_wdt: CPU 0: carga_b
+E (627485) task_wdt: CPU 1: IDLE1
+E (627485) task_wdt: Print CPU 0 (current core) backtrace
+
+
+Backtrace: 0x42015992:0x3FC932B0 0x42015DA4:0x3FC932D0 0x403775B9:0x3FC93300 0x40379A56:0x3FCEB0B0 0x40376B9E:0x3FCEB0D0 0x420122A0:0x3FCEB0F0 0x42012350:0x3FCEB110 0x4201D4D2:0x3FCEB150
+
+I (628286) carga: inanicion: carga_a +0 ms  carga_b +957 ms de calculo en el ultimo segundo
+[sensor]   medida #628  t=628,110342 s  T=22.54 C
+I (629286) carga: inanicion: carga_a +0 ms  carga_b +992 ms de calculo en el ultimo segundo
+[sensor]   medida #629  t=629,110313 s  T=22.55 C
+I (630286) carga: inanicion: carga_a +0 ms  carga_b +991 ms de calculo en el ultimo segundo
+[sensor]   medida #630  t=630,110308 s  T=22.54 C
+I (631286) carga: inanicion: carga_a +0 ms  carga_b +992 ms de calculo en el ultimo segundo
+[sensor]   medida #631  t=631,110313 s  T=22.53 C
+I (632286) carga: inanicion: carga_a +0 ms  carga_b +991 ms de calculo en el ultimo segundo
+[sensor]   medida #632  t=632,110311 s  T=22.54 C
+E (632485) task_wdt: Task watchdog got triggered. The following tasks/users did not reset the watchdog in time:
+E (632485) task_wdt:  - IDLE0 (CPU 0)
+E (632485) task_wdt: Tasks currently running:
+E (632485) task_wdt: CPU 0: carga_b
+E (632485) task_wdt: CPU 1: IDLE1
+E (632485) task_wdt: Print CPU 0 (current core) backtrace
+
+
+Backtrace: 0x42015992:0x3FC932B0 0x42015DA4:0x3FC932D0 0x403775B9:0x3FC93300 0x40379A3C:0x3FCEB0B0 0x40376B9E:0x3FCEB0D0 0x420122A0:0x3FCEB0F0 0x42012350:0x3FCEB110 0x4201D4D2:0x3FCEB150
+
+[pulsador] flanco #848  t=632,378453 s
+I (632634) pulsador: pulsacion 1
+I (632634) salida: modo 50 %: ciclo de trabajo 4096
+I (633286) carga: inanicion: carga_a +0 ms  carga_b +956 ms de calculo en el ultimo segundo
+[sensor]   medida #633  t=633,110346 s  T=22.55 C
+I (634286) carga: inanicion: carga_a +0 ms  carga_b +992 ms de calculo en el ultimo segundo
+[sensor]   medida #634  t=634,110310 s  T=22.55 C
+[pulsador] flanco #849  t=634,655207 s
+I (634911) pulsador: pulsacion 2
+I (634911) salida: modo 100 %: ciclo de trabajo 8192
+I (635286) carga: inanicion: carga_a +0 ms  carga_b +990 ms de calculo en el ultimo segundo
+[sensor]   medida #635  t=635,110339 s  T=22.55 C
+I (636286) carga: inanicion: carga_a +0 ms  carga_b +991 ms de calculo en el ultimo segundo
+[sensor]   medida #636  t=636,110308 s  T=22.56 C
+[pulsador] flanco #850  t=636,511311 s
+I (636767) pulsador: pulsacion 3
+I (636767) salida: modo transicion: de 100 a 0 % y vuelta, 1500 ms cada una
+I (637286) carga: inanicion: carga_a +0 ms  carga_b +991 ms de calculo en el ultimo segundo
+[sensor]   medida #637  t=637,110363 s  T=22.57 C
+E (637485) task_wdt: Task watchdog got triggered. The following tasks/users did not reset the watchdog in time:
+E (637485) task_wdt:  - IDLE0 (CPU 0)
+E (637485) task_wdt: Tasks currently running:
+E (637485) task_wdt: CPU 0: carga_b
+E (637485) task_wdt: CPU 1: IDLE1
+E (637485) task_wdt: Print CPU 0 (current core) backtrace
+
+
+Backtrace: 0x42015992:0x3FC932B0 0x42015DA4:0x3FC932D0 0x403775B9:0x3FC93300 0x40379A5E:0x3FCEB0B0 0x40376B9E:0x3FCEB0D0 0x420122A0:0x3FCEB0F0 0x42012350:0x3FCEB110 0x4201D4D2:0x3FCEB150
+
+I (638286) carga: inanicion: carga_a +0 ms  carga_b +957 ms de calculo en el ultimo segundo
+[pulsador] flanco #851  t=638,090164 s
+[sensor]   medida #638  t=638,110340 s  T=22.58 C
+I (638346) pulsador: pulsacion 4
+I (638347) salida: modo 0 %: ciclo de trabajo 0
+I (639286) carga: inanicion: carga_a +0 ms  carga_b +990 ms de calculo en el ultimo segundo
+[sensor]   medida #639  t=639,110328 s  T=22.59 C
+I (640286) carga: inanicion: carga_a +0 ms  carga_b +991 ms de calculo en el ultimo segundo
+[sensor]   medida #640  t=640,110314 s  T=22.59 C
+[pulsador] flanco #852  t=640,814715 s
+I (641071) pulsador: pulsacion 5
+I (641071) salida: modo 10 %: ciclo de trabajo 819
+[pulsador] flanco #853  t=640,972654 s
+[pulsador] flanco #854  t=640,973325 s
+I (641286) carga: inanicion: carga_a +0 ms  carga_b +989 ms de calculo en el ultimo segundo
+[sensor]   medida #641  t=641,110340 s  T=22.61 C
+I (642286) carga: inanicion: carga_a +0 ms  carga_b +992 ms de calculo en el ultimo segundo
+[sensor]   medida #642  t=642,110304 s  T=22.59 C
+E (642485) task_wdt: Task watchdog got triggered. The following tasks/users did not reset the watchdog in time:
+E (642485) task_wdt:  - IDLE0 (CPU 0)
+E (642485) task_wdt: Tasks currently running:
+E (642485) task_wdt: CPU 0: carga_b
+E (642485) task_wdt: CPU 1: IDLE1
+E (642485) task_wdt: Print CPU 0 (current core) backtrace
+
+
+Backtrace: 0x42015992:0x3FC932B0 0x42015DA4:0x3FC932D0 0x403775B9:0x3FC93300 0x40379A5E:0x3FCEB0B0 0x40376B9E:0x3FCEB0D0 0x420122A0:0x3FCEB0F0 0x42012350:0x3FCEB110 0x4201D4D2:0x3FCEB150
+
+[pulsador] flanco #855  t=642,291778 s
+I (642548) pulsador: pulsacion 6
+I (642548) salida: modo 50 %: ciclo de trabajo 4096
+I (643286) carga: inanicion: carga_a +0 ms  carga_b +956 ms de calculo en el ultimo segundo
+[sensor]   medida #643  t=643,110343 s  T=22.59 C
+I (644286) carga: inanicion: carga_a +0 ms  carga_b +991 ms de calculo en el ultimo segundo
+[sensor]   medida #644  t=644,110309 s  T=22.61 C
+I (645286) carga: inanicion: carga_a +0 ms  carga_b +992 ms de calculo en el ultimo segundo
+[sensor]   medida #645  t=645,110307 s  T=22.61 C
+[pulsador] flanco #856  t=645,652730 s
+I (645909) pulsador: pulsacion 7
+I (645909) salida: modo 100 %: ciclo de trabajo 8192
+I (646286) carga: inanicion: carga_a +0 ms  carga_b +990 ms de calculo en el ultimo segundo
+[sensor]   medida #646  t=646,110345 s  T=22.61 C
+I (647286) carga: inanicion: carga_a +0 ms  carga_b +991 ms de calculo en el ultimo segundo
+[sensor]   medida #647  t=647,110306 s  T=22.62 C
+E (647485) task_wdt: Task watchdog got triggered. The following tasks/users did not reset the watchdog in time:
+E (647485) task_wdt:  - IDLE0 (CPU 0)
+E (647485) task_wdt: Tasks currently running:
+E (647485) task_wdt: CPU 0: carga_b
+E (647485) task_wdt: CPU 1: IDLE1
+E (647485) task_wdt: Print CPU 0 (current core) backtrace
+
+
+Backtrace: 0x42015992:0x3FC932B0 0x42015DA4:0x3FC932D0 0x403775B9:0x3FC93300 0x40379A75:0x3FCEB0B0 0x40376B9E:0x3FCEB0D0 0x420122A0:0x3FCEB0F0 0x42012350:0x3FCEB110 0x4201D4D2:0x3FCEB150
+
+[pulsador] flanco #857  t=647,718991 s
+I (647975) pulsador: pulsacion 8
+I (647975) salida: modo transicion: de 100 a 0 % y vuelta, 1500 ms cada una
+I (648286) carga: inanicion: carga_a +0 ms  carga_b +956 ms de calculo en el ultimo segundo
+[sensor]   medida #648  t=648,110349 s  T=22.63 C
+I (649286) carga: inanicion: carga_a +0 ms  carga_b +991 ms de calculo en el ultimo segundo
+[sensor]   medida #649  t=649,110310 s  T=22.64 C
+[pulsador] flanco #858  t=649,537709 s
+I (649794) pulsador: pulsacion 9
+I (649794) salida: modo 0 %: ciclo de trabajo 0
+I (650286) carga: inanicion: carga_a +0 ms  carga_b +990 ms de calculo en el ultimo segundo
+[sensor]   medida #650  t=650,110348 s  T=22.65 C
+I (651286) carga: inanicion: carga_a +0 ms  carga_b +992 ms de calculo en el ultimo segundo
+[sensor]   medida #651  t=651,110306 s  T=22.65 C
+[pulsador] flanco #859  t=651,830652 s
+I (652087) pulsador: pulsacion 10
+I (652087) salida: modo 10 %: ciclo de trabajo 819
+
+[until 10 x 'pulsacion \d+': visto]
+I (652286) carga: inanicion: carga_a +0 ms  carga_b +990 ms de calculo en el ultimo segundo
+[sensor]   medida #652  t=652,110342 s  T=22.65 C
+E (652485) task_wdt: Task watchdog got triggered. The following tasks/users did not reset the watchdog in time:
+E (652485) task_wdt:  - IDLE0 (CPU 0)
+E (652485) task_wdt: Tasks currently running:
+E (652485) task_wdt: CPU 0: carga_b
+E (652485) task_wdt: CPU 1: IDLE1
+E (652485) task_wdt: Print CPU 0 (current core) backtrace
+
+
+Backtrace: 0x42015992:0x3FC932B0 0x42015DA4:0x3FC932D0 0x403775B9:0x3FC93300 0x40379A5E:0x3FCEB0B0 0x40376B9E:0x3FCEB0D0 0x420122A0:0x3FCEB0F0 0x42012350:0x3FCEB110 0x4201D4D2:0x3FCEB150
+
+I (653286) carga: inanicion: carga_a +0 ms  carga_b +957 ms de calculo en el ultimo segundo
+[sensor]   medida #653  t=653,110342 s  T=22.66 C
+I (654286) carga: inanicion: carga_a +0 ms  carga_b +991 ms de calculo en el ultimo segundo
+[sensor]   medida #654  t=654,110309 s  T=22.65 C
+
+>>> latencia
+latencia
+latencia: 11 muestras, minima 18 us, media 23 us, maxima 25 us (tick: 1000 us)
+> I (655286) carga: inanicion: carga_a +0 ms  carga_b +990 ms de calculo en el ultimo segundo
+[sensor]   medida #655  t=655,110328 s  T=22.63 C
+
+>>> flancos
+flancos
+flancos: 12 (pulsaciones: 10)
+> I (656286) carga: inanicion: carga_a +0 ms  carga_b +991 ms de calculo en el ultimo segundo
+[sensor]   medida #656  t=656,110324 s  T=22.63 C
+I (657286) carga: inanicion: carga_a +0 ms  carga_b +991 ms de calculo en el ultimo segundo
+[sensor]   medida #657  t=657,110304 s  T=22.63 C
+
+>>> carga parada
+carga parada
+carga: parada
+> [sensor]   medida #658  t=658,110368 s  T=22.62 C
+
+>>> flancos cero
+flancos cero
+flancos: 0 (pulsaciones: 10)
+> [sensor]   medida #659  t=659,110370 s  T=22.60 C
+
+>>> flancos
+flancos
+flancos: 0 (pulsaciones: 10)
+> [sensor]   medida #660  t=660,110362 s  T=22.61 C

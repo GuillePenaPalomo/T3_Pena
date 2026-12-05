@@ -283,7 +283,18 @@ Si se quitara `portYIELD_FROM_ISR()`, la tarea no se ejecutaría hasta el siguie
 
 ### Resultado observado en placa
 
-*Pendiente: salidas de `latencia` sin carga y con la carga en inanición, y de `flancos`, en `resultados/p3_*.txt`.*
+Diez pulsaciones en cada caso, con `latencia cero`, `flancos cero` y `contador cero` al empezar. Las salidas completas están en [`resultados/p3_latencia_sin_carga.txt`](resultados/p3_latencia_sin_carga.txt) y [`resultados/p3_latencia_inanicion.txt`](resultados/p3_latencia_inanicion.txt).
+
+| Caso | Pulsaciones | Flancos | Muestras | Mínima | Media | Máxima |
+| --- | --- | --- | --- | --- | --- | --- |
+| 7 · Sin carga | 10 | 11 | 11 | 21 µs | 23 µs | 25 µs |
+| 8 · Carga en inanición | 10 | 12 | 11 | 18 µs | 23 µs | 25 µs |
+
+- **La latencia es de unos 23 µs, unas 40 veces menos que el *tick* de 1000 µs.** La rutina pide el cambio de tarea al salir con `portYIELD_FROM_ISR()`, así que la tarea del pulsador se ejecuta en cuanto termina la rutina, sin esperar al siguiente *tick*. Además, está en el núcleo de su rutina, sin aviso entre núcleos, y tiene la prioridad más alta de las tareas propias del núcleo 0. Los 20 µs que quedan son la salida de la rutina, el cambio de contexto y la vuelta de `xSemaphoreTake()`. La dispersión es pequeña, entre 18 y 25 µs.
+- **Con la carga en inanición, la latencia no cambia.** `carga_b` acapara el núcleo 0 con prioridad 3, pero la tarea del pulsador tiene 6 y le quita el procesador en cuanto el semáforo la despierta. La alargaría una tarea de más prioridad ejecutándose en ese núcleo, o la tarea en el otro núcleo. Durante la inanición aparecen los avisos `task_wdt` de `IDLE0`, que son los esperados: la tarea inactiva del núcleo 0 no se ejecuta, que es lo que muestra ese modo.
+- **Flancos y pulsaciones.** Hay al menos un flanco por pulsación: 11 y 12 flancos para 10 pulsaciones. Los de más son rebotes al soltar, que el antirrebote descarta, y el contador de pulsaciones cuenta una por pulsación. En el segundo caso, dos rebotes llegaron con 0,7 ms de diferencia. El segundo encontró el aviso pendiente y no dio otro, así que hay 12 flancos y 11 muestras de latencia. Tras `flancos cero`, la cuenta queda en 0 y el programa sigue funcionando.
+
+**Primer intento, descartado.** En la primera prueba, la entrada del pulsador estaba mal conectada y quedó flotante. Entraban flancos cada ~20 ms, a 50 Hz, el zumbido de la red. En 3,5 s se contaron 781 flancos y 59 «pulsaciones», una cada 40 ms: la guarda (30 ms) más la confirmación (20 ms). Se corrigió el cableado y se repitió la prueba. La captura se conserva en [`resultados/p3_intento1_entrada_flotante.txt`](resultados/p3_intento1_entrada_flotante.txt). La avalancha llenó además la cola de sucesos de P4: ocupación de 32 y 295 envíos fallidos de la rutina. Así se vio que la política de cola llena y las cuentas funcionan: envíos menos fallidos, 916, iguales a los recibidos.
 
 
 ## P4 · Colas

@@ -1,0 +1,80 @@
+
+>>> carga parada
+carga parada
+carga: parada
+> [sensor]   medida #586  t=586,110367 s  T=22.67 C
+
+>>> latencia cero
+latencia cero
+latencia: sin muestras desde la ultima puesta a cero
+> [sensor]   medida #587  t=587,110368 s  T=22.68 C
+
+>>> flancos cero
+flancos cero
+flancos: 0 (pulsaciones: 7)
+> [sensor]   medida #588  t=588,110489 s  T=22.68 C
+
+>>> contador cero
+contador cero
+pulsaciones: 0
+> [sensor]   medida #589  t=589,110485 s  T=22.68 C
+[sensor]   medida #590  t=590,110337 s  T=22.69 C
+[sensor]   medida #591  t=591,110356 s  T=22.69 C
+[pulsador] flanco #837  t=592,049179 s
+I (592305) pulsador: pulsacion 1
+I (592305) salida: modo 50 %: ciclo de trabajo 4096
+[sensor]   medida #592  t=592,110362 s  T=22.69 C
+[sensor]   medida #593  t=593,110344 s  T=22.69 C
+[pulsador] flanco #838  t=593,277231 s
+I (593533) pulsador: pulsacion 2
+I (593533) salida: modo 100 %: ciclo de trabajo 8192
+[sensor]   medida #594  t=594,110369 s  T=22.69 C
+[pulsador] flanco #839  t=594,373551 s
+I (594629) pulsador: pulsacion 3
+I (594629) salida: modo transicion: de 100 a 0 % y vuelta, 1500 ms cada una
+[sensor]   medida #595  t=595,110409 s  T=22.70 C
+[pulsador] flanco #840  t=595,586385 s
+I (595842) pulsador: pulsacion 4
+I (595842) salida: modo 0 %: ciclo de trabajo 0
+[sensor]   medida #596  t=596,110379 s  T=22.71 C
+[pulsador] flanco #841  t=596,885448 s
+I (597141) pulsador: pulsacion 5
+I (597141) salida: modo 10 %: ciclo de trabajo 819
+[sensor]   medida #597  t=597,110387 s  T=22.70 C
+[sensor]   medida #598  t=598,110370 s  T=22.71 C
+[pulsador] flanco #842  t=598,261938 s
+I (598518) pulsador: pulsacion 6
+I (598518) salida: modo 50 %: ciclo de trabajo 4096
+[pulsador] flanco #843  t=599,085974 s
+I (599342) pulsador: pulsacion 7
+I (599342) salida: modo 100 %: ciclo de trabajo 8192
+[sensor]   medida #599  t=599,110515 s  T=22.71 C
+[pulsador] flanco #844  t=599,213344 s
+[sensor]   medida #600  t=600,110377 s  T=22.71 C
+[pulsador] flanco #845  t=600,153154 s
+I (600409) pulsador: pulsacion 8
+I (600409) salida: modo transicion: de 100 a 0 % y vuelta, 1500 ms cada una
+[sensor]   medida #601  t=601,110393 s  T=22.71 C
+[pulsador] flanco #846  t=601,257407 s
+I (601513) pulsador: pulsacion 9
+I (601513) salida: modo 0 %: ciclo de trabajo 0
+[sensor]   medida #602  t=602,110377 s  T=22.72 C
+[pulsador] flanco #847  t=602,440378 s
+I (602696) pulsador: pulsacion 10
+I (602696) salida: modo 10 %: ciclo de trabajo 819
+
+[until 10 x 'pulsacion \d+': visto]
+[sensor]   medida #603  t=603,110382 s  T=22.73 C
+[sensor]   medida #604  t=604,110343 s  T=22.72 C
+I (605334) muestreo: resumen listo con la carga en parada: medio 1000,000 ms, jitter 0,004 ms, 0 activaciones tardias
+[sensor]   medida #605  t=605,112358 s  T=22.71 C
+
+>>> latencia
+latencia
+latencia: 11 muestras, minima 21 us, media 23 us, maxima 25 us (tick: 1000 us)
+> [sensor]   medida #606  t=606,110362 s  T=22.70 C
+
+>>> flancos
+flancos
+flancos: 11 (pulsaciones: 10)
+> [sensor]   medida #607  t=607,110360 s  T=22.70 C
