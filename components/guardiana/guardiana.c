@@ -42,6 +42,21 @@ static volatile uint32_t fallidos_isr;
 static volatile uint32_t recibidos;
 static volatile uint32_t ocupacion_max;
 
+/* Si se escriben las líneas de las medidas. Lo escribe solo la consola y lo
+ * lee la guardiana: un solo escritor, un bool que se lee de una vez. Las
+ * medidas se siguen recibiendo y contando aunque no se escriban. */
+static volatile bool escribir_medidas = true;
+
+void guardiana_escribir_medidas(bool si)
+{
+    escribir_medidas = si;
+}
+
+bool guardiana_escribe_medidas(void)
+{
+    return escribir_medidas;
+}
+
 /*
  * Política de cola llena, por origen. Los dos descartan el mensaje nuevo y
  * lo cuentan como fallido:
@@ -112,8 +127,10 @@ static void tarea_guardiana(void *arg)
 
         switch (s.tipo) {
         case SUCESO_MEDIDA:
-            printf("[sensor]   medida #%lu  t=%lld,%06lld s  T=%.2f C\n",
-                   (unsigned long)s.numero, seg, us, s.temperatura_c);
+            if (escribir_medidas) {
+                printf("[sensor]   medida #%lu  t=%lld,%06lld s  T=%.2f C\n",
+                       (unsigned long)s.numero, seg, us, s.temperatura_c);
+            }
             break;
         case SUCESO_LECTURA_FALLIDA:
             printf("[sensor]   lectura fallida #%lu  t=%lld,%06lld s\n",

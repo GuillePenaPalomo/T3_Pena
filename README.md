@@ -431,6 +431,7 @@ La consola lee los comandos por la UART, a 115 200 baudios. `ayuda` escribe esta
 | `latencia` | `latencia [cero]` | Latencia del pulsador, de la rutina a la tarea: muestras, mínima, media y máxima en µs, junto al *tick*. Con `cero`, la pone a cero | P3 |
 | `flancos` | `flancos [cero]` | Flancos que ha contado la rutina, rebotes incluidos, junto a las pulsaciones. Con `cero`, los pone a cero | P3 |
 | `cola` | `cola` | Cola de sucesos: longitud, ocupación máxima y actual, envíos y fallidos de cada origen, recibidos, y la comprobación de que cuadran | P4 |
+| `medidas` | `medidas [si\|no]` | Escribe o no las líneas `[sensor] medida #N` de la guardiana. Arranca en `si`. Con `no`, las medidas se siguen recibiendo y contando en `cola`, y las lecturas fallidas y los flancos se siguen escribiendo | P4 |
 | `contador` | `contador [cero]` | Pulsaciones válidas. Con `cero`, las pone a cero | Taller 2 |
 | `carga` | `carga [parada\|turnos\|inanicion\|corregida]` | Sin parámetro, el modo y el trabajo acumulado de cada tarea de carga; con él, cambia de modo. P3 la usa para medir la latencia en inanición | Taller 2 |
 | `muestreo` | `muestreo` | Periodo y *jitter* de la tarea del sensor, con el último resumen de cada modo de la carga | Taller 2 |

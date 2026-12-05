@@ -412,6 +412,21 @@ static int cmd_cola(int argc, char **argv)
     return 0;
 }
 
+/* P4. Escribe o no las líneas de las medidas de la guardiana. */
+static int cmd_medidas(int argc, char **argv)
+{
+    if (argc == 2 && strcmp(argv[1], "si") == 0) {
+        guardiana_escribir_medidas(true);
+    } else if (argc == 2 && strcmp(argv[1], "no") == 0) {
+        guardiana_escribir_medidas(false);
+    } else if (argc != 1) {
+        printf("uso: medidas [si|no]\n");
+        return 1;
+    }
+    printf("lineas de las medidas: %s\n", guardiana_escribe_medidas() ? "si" : "no");
+    return 0;
+}
+
 /* P3. Flancos que ha contado la rutina, rebotes incluidos. */
 static int cmd_flancos(int argc, char **argv)
 {
@@ -466,7 +481,8 @@ const consola_comando_t comandos_taller[] = {
     { "contador",       "[cero]",                 "consulta o pone a cero las pulsaciones",  cmd_contador },
     { "latencia",       "[cero]",                 "latencia del pulsador, de la rutina a la tarea (P3)", cmd_latencia },
     { "cola",           "",                       "envios, fallidos y ocupacion de la cola de sucesos (P4)", cmd_cola },
-    { "flancos",        "[cero]",                "flancos que ha contado la rutina del pulsador (P3)",  cmd_flancos },
+    { "medidas",        "[si|no]",                "escribe o no las lineas de las medidas de la guardiana (P4)", cmd_medidas },
+    { "flancos",        "[cero]",               "flancos que ha contado la rutina del pulsador (P3)",  cmd_flancos },
     { "trazas",         "<etiqueta> <nivel>",     "nivel de trazas de un modulo",            cmd_trazas },
 };
 
