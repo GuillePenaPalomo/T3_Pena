@@ -218,7 +218,28 @@ La herencia no elimina la espera de la alta mientras la baja usa el recurso: la 
 
 ### Resultado observado en placa
 
-*Pendiente: tres pruebas con cada cerrojo con `inversion semaforo 50 100` e `inversion mutex 50 100`, y una con cada cerrojo con la media a 200 ms. Las salidas van en `resultados/p2_*.txt`.*
+Las salidas completas están en [`resultados/p2_inversion.txt`](resultados/p2_inversion.txt) y, para la extensión con la carga en turnos, en [`resultados/p2_inversion_carga_turnos.txt`](resultados/p2_inversion_carga_turnos.txt). Todas las pruebas usan un trabajo de la baja de 50 ms. Ningún plazo de la alta venció.
+
+| Prueba | Cerrojo | Prioridad de la baja (durante / después) | Espera de la alta | La baja tuvo el cerrojo | La media, desde que la alta pide |
+| --- | --- | --- | --- | --- | --- |
+| Media 100 ms, 1 | Semáforo | 1 / 1 | 150,322 ms | 150,330 ms | 0,043 → 100,192 ms |
+| Media 100 ms, 2 | Semáforo | 1 / 1 | 150,305 ms | 150,311 ms | 0,038 → 100,185 ms |
+| Media 100 ms, 3 | Semáforo | 1 / 1 | 150,343 ms | 150,347 ms | 0,082 → 100,231 ms |
+| Media 100 ms, 1 | Mutex | **3** / 1 | 50,177 ms | 50,183 ms | 50,220 → 150,362 ms |
+| Media 100 ms, 2 | Mutex | **3** / 1 | 50,146 ms | 50,146 ms | 50,182 → 150,373 ms |
+| Media 100 ms, 3 | Mutex | **3** / 1 | 50,210 ms | 50,218 ms | 50,243 → 150,412 ms |
+| Media 200 ms | Semáforo | 1 / 1 | **250,481 ms** | 250,490 ms | 0,039 → 200,364 ms |
+| Media 200 ms | Mutex | **3** / 1 | **50,152 ms** | 50,152 ms | 50,185 → 250,457 ms |
+| Media 100 ms, carga en turnos | Semáforo | 1 / 1 | 150,343 ms | 150,350 ms | 0,041 → 100,192 ms |
+| Media 100 ms, carga en turnos | Mutex | **3** / 1 | 50,141 ms | 50,137 ms | 50,177 → 150,331 ms |
+
+Cómo se explica cada espera:
+
+- **Con el semáforo binario, la espera de la alta es el trabajo de la baja más el cálculo de la media**: 50 + 100 = 150 ms, y 50 + 200 = 250 ms cuando la media calcula 200 ms. La baja sigue con prioridad 1 mientras la alta espera, porque un semáforo binario no tiene dueño y no hay herencia. En cuanto la baja avisa a la media, la media (2) le quita el procesador: empieza a los 0,04 ms y hace todo su cálculo. Solo después la baja termina sus 50 ms y suelta el cerrojo. La alta (3) espera el cálculo de una tarea que ni siquiera usa el recurso: eso es la inversión de prioridad. Por eso la espera **crece con el cálculo de la media**.
+- **Con el mutex, la espera de la alta es solo el trabajo de la baja**: unos 50 ms, con la media a 100 ms y a 200 ms. Al bloquearse la alta en el mutex, la baja **hereda su prioridad, 3**, y se lee así mientras tiene el cerrojo. La media, con 2, ya no puede quitarle el procesador. La baja termina, devuelve el mutex y vuelve a su prioridad 1. La alta toma el cerrojo enseguida, y la media calcula después: empieza a los 50 ms y termina a los 150 o 250 ms.
+- **Qué no cambia la herencia:** la alta sigue esperando la sección crítica de la baja, los 50 ms de su trabajo. La herencia acota la espera a esa sección crítica, pero no la elimina.
+- **Los microsegundos de más**, entre 0,1 y 0,5 ms, son las tareas de más prioridad del núcleo 1, que se ejecutan un momento cada vez (`aviso`, `medida_tempo` cada 10 ms e `informe_carga`), más los cambios de contexto. Se suman a los tiempos porque el trabajo se mide en tiempo de procesador propio.
+- **Con la carga en turnos, las cifras son las mismas.** La carga está en el núcleo 0 y las tres tareas en el 1, que es lo que justificaba la elección del núcleo.
 
 
 ## P3 · De la rutina de interrupción a la tarea
