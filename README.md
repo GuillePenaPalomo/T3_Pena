@@ -359,7 +359,22 @@ En la lista de tareas, la guardiana sale en el núcleo 0, con prioridad 4 y esta
 
 ### Resultado observado en placa
 
-*Pendiente: salida del comando `cola` tras un minuto con pulsaciones, en `resultados/p4_*.txt`.*
+Se reinició la placa para que las cuentas empezaran de cero. Durante un minuto, con 8 pulsaciones, algunas muy seguidas, se ejecutó `cola`. La salida completa está en [`resultados/p4_cola.txt`](resultados/p4_cola.txt).
+
+```
+cola de sucesos: longitud 32, ocupacion maxima 2, ahora 0
+  sensor:  64 envios, 0 fallidos
+  rutina:  16 envios, 0 fallidos
+  guardiana: 80 recibidos
+  comprobacion: envios - fallidos = 80; recibidos + en cola = 80
+```
+
+- **La cuenta cuadra.** (64 − 0) del sensor + (16 − 0) de la rutina = 80 recibidos, con la cola vacía en ese momento. Hay 16 flancos para 8 pulsaciones, y cada uno es una línea `[pulsador] flanco #N` de la guardiana. No sale ninguna otra traza de flanco. El sensor envió una medida por segundo.
+- **La ocupación máxima es 2.** La ráfaga más larga fueron tres flancos en medio milisegundo (#11, #12 y #13). La guardiana estaba libre y sacó el primero en cuanto llegó. Mientras escribía su línea, unos 5 ms, llegaron los otros dos, así que al sacar el segundo quedaba uno en la cola: 1 + 1 = 2. Se ve porque la guardiana tiene menos prioridad que quienes le envían desde su núcleo y escribe más despacio de lo que llega una ráfaga. Con el pulsador bien montado, las ráfagas son de muy pocos flancos y la longitud de 32 tiene mucho margen.
+- **La política de cola llena se vio funcionar** en el primer intento de P3, con la entrada del pulsador flotante. Entraban flancos a 50 Hz, unos 220 por segundo, más deprisa de lo que la guardiana escribe. La cola llegó a la ocupación de 32 y la rutina descartó y contó 295 envíos. La cuenta siguió cuadrando: envíos menos fallidos, 916, iguales a los recibidos. La medida del sensor nunca falló: su único mensaje por segundo encontró sitio.
+- **Con la carga en inanición, la guardiana siguió escribiendo** (véase [`resultados/p3_latencia_inanicion.txt`](resultados/p3_latencia_inanicion.txt)): con prioridad 4, está por encima de `carga_b` en ese modo.
+
+La extensión con la cola de longitud 1 no se hizo, porque no puntúa.
 
 ## Comandos de la consola
 

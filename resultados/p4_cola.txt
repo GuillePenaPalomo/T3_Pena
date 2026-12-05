@@ -1,0 +1,200 @@
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0x2b (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x14f0
+load:0x403c8700,len:0xde4
+load:0x403cb700,len:0x2f58
+entry 0x403c8904
+I (24) boot: ESP-IDF v6.1 2nd stage bootloader
+I (25) boot: compile time Dec  1 2026 11:14:48
+I (25) boot: Multicore bootloader
+I (25) boot: chip revision: v0.2
+I (28) boot: efuse block revision: v1.4
+I (31) boot.esp32s3: Boot SPI Speed : 80MHz
+I (35) boot.esp32s3: SPI Mode       : DIO
+I (39) boot.esp32s3: SPI Flash Size : 2MB
+I (43) boot: Enabling RNG early entropy source...
+I (47) boot: Partition Table:
+I (50) boot: ## Label            Usage          Type ST Offset   Length
+I (56) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (62) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (69) boot:  2 factory          factory app      00 00 00010000 00100000
+I (76) boot: End of partition table
+I (79) esp_image: segment 0: paddr=00010020 vaddr=3c030020 size=0edc0h ( 60864) map
+I (97) esp_image: segment 1: paddr=0001ede8 vaddr=3fc91f00 size=01230h (  4656) load
+I (99) esp_image: segment 2: paddr=00020020 vaddr=42000020 size=205f8h (132600) map
+I (125) esp_image: segment 3: paddr=00040620 vaddr=3fc93130 size=0207ch (  8316) load
+I (127) esp_image: segment 4: paddr=000426a4 vaddr=40374000 size=0de40h ( 56896) load
+I (142) esp_image: segment 5: paddr=000504ec vaddr=50000000 size=00024h (    36) load
+I (148) boot: Loaded app from partition at offset 0x10000
+I (149) boot: Disabling RNG early entropy source...
+I (160) cpu_start: Multicore app
+I (168) cpu_start: GPIO 44 and 43 are used as console UART I/O pins
+I (169) cpu_start: Pro cpu start user code
+I (169) cpu_start: cpu freq: 160000000 Hz
+I (171) app_init: Application information:
+I (174) app_init: Project name:     t3_concurrencia
+I (179) app_init: App version:      8c7ed43
+I (183) app_init: Compile time:     Dec  5 2026 16:52:01
+I (188) app_init: ELF file SHA256:  4872914dd...
+I (192) app_init: ESP-IDF:          v6.1
+I (196) efuse_init: Min chip rev:     v0.0
+I (200) efuse_init: Max chip rev:     v0.99 
+I (204) efuse_init: Chip rev:         v0.2
+I (208) heap_init: Initializing. RAM available for dynamic allocation:
+I (214) heap_init: At 3FC96D60 len 000529B0 (330 KiB): RAM
+I (219) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+I (224) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+I (229) heap_init: At 600FE000 len 00001FE8 (7 KiB): RTCRAM
+I (236) spi_flash: detected chip: mxic
+I (238) spi_flash: flash io: dio
+W (241) spi_flash: Detected size(16384k) larger than the size in the binary image header(2048k). Using the size in the binary image header.
+I (254) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (260) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (267) main_task: Started on CPU0
+I (285) main_task: Calling app_main()
+I (285) main: Taller 3 - Concurrencia: mutex, semaforos y colas. Tick a 1000 Hz
+I (286) carga: carga_a y carga_b en el nucleo 0, prioridad 2 (3 en inanicion), rafaga 20 ms y espera 27 ms
+I (294) main: carga: en marcha
+I (297) main: registro: en marcha
+I (300) guardiana: cola de 32 sucesos de 24 bytes; tarea en el nucleo 0, prioridad 4
+I (307) main: guardiana: en marcha
+I (312) bme280: dispositivo en 0x76
+I (314) bme280: identificacion 0x60: es un BME280
+I (334) main: sensor_bme280: en marcha
+I (334) muestreo: periodo 1000 ms, resumen cada 50 intervalos, leyendo el sensor
+I (334) main: muestreo: en marcha
+I (336) aviso: periodo 97 ms, umbral 25.0 C
+I (340) main: aviso: en marcha
+I (343) inversion: inv_baja, inv_media e inv_alta en el nucleo 1, prioridades 1, 2 y 3
+I (350) main: inversion: en marcha
+I (355) salida: LEDC en GPIO4: 5000 Hz, 13 bits, 100 % = ciclo de trabajo 8192
+I (361) main: salida_modulada: en marcha
+I (365) pulsador: pulsador en GPIO5, guarda 30 ms, confirmacion a 20 ms
+I (371) main: pulsador: en marcha
+I (374) temporizadores: alarma de esp_timer y temporizador software, los dos de 10 ms; resumen cada 50 intervalos
+I (384) main: temporizadores: en marcha
+
+Consola lista. Escribe 'ayuda' y pulsa Intro.
+> I (399) consola: consola en UART0, 15 comandos
+I (400) main: consola: en marcha
+I (401) main_task: Returned from app_main()
+[sensor]   medida #1  t=1,110384 s  T=22.43 C
+I (1403) aviso: 22.43 C, por debajo del umbral de 25.0 C
+[sensor]   medida #2  t=2,110352 s  T=22.43 C
+[sensor]   medida #3  t=3,110355 s  T=22.44 C
+[sensor]   medida #4  t=4,110349 s  T=22.44 C
+[sensor]   medida #5  t=5,110332 s  T=22.42 C
+[sensor]   medida #6  t=6,110342 s  T=22.42 C
+[sensor]   medida #7  t=7,110326 s  T=22.42 C
+[sensor]   medida #8  t=8,110350 s  T=22.42 C
+[sensor]   medida #9  t=9,110326 s  T=22.42 C
+[sensor]   medida #10  t=10,110338 s  T=22.42 C
+[sensor]   medida #11  t=11,110328 s  T=22.43 C
+[sensor]   medida #12  t=12,110348 s  T=22.42 C
+[sensor]   medida #13  t=13,110348 s  T=22.42 C
+[sensor]   medida #14  t=14,110344 s  T=22.41 C
+[sensor]   medida #15  t=15,110330 s  T=22.42 C
+[sensor]   medida #16  t=16,110372 s  T=22.42 C
+[sensor]   medida #17  t=17,110331 s  T=22.41 C
+[sensor]   medida #18  t=18,110341 s  T=22.41 C
+[sensor]   medida #19  t=19,110329 s  T=22.41 C
+[sensor]   medida #20  t=20,110350 s  T=22.39 C
+[sensor]   medida #21  t=21,110329 s  T=22.41 C
+[sensor]   medida #22  t=22,110342 s  T=22.41 C
+[pulsador] flanco #1  t=22,936894 s
+I (23193) pulsador: pulsacion 1
+I (23193) salida: modo 10 %: ciclo de trabajo 819
+[sensor]   medida #23  t=23,110377 s  T=22.42 C
+[pulsador] flanco #2  t=23,143384 s
+I (23399) pulsador: pulsacion 2
+I (23399) salida: modo 50 %: ciclo de trabajo 4096
+[sensor]   medida #24  t=24,110378 s  T=22.43 C
+[pulsador] flanco #3  t=24,859947 s
+I (25116) pulsador: pulsacion 3
+I (25116) salida: modo 100 %: ciclo de trabajo 8192
+[pulsador] flanco #4  t=24,950538 s
+[pulsador] flanco #5  t=24,950648 s
+[pulsador] flanco #6  t=25,010665 s
+[pulsador] flanco #7  t=25,010677 s
+I (25267) pulsador: pulsacion 4
+I (25267) salida: modo transicion: de 100 a 0 % y vuelta, 1500 ms cada una
+[sensor]   medida #25  t=25,110395 s  T=22.44 C
+[pulsador] flanco #8  t=25,254362 s
+I (25510) pulsador: pulsacion 5
+I (25510) salida: modo 0 %: ciclo de trabajo 0
+[pulsador] flanco #9  t=25,318111 s
+[sensor]   medida #26  t=26,110382 s  T=22.45 C
+[sensor]   medida #27  t=27,110335 s  T=22.46 C
+[pulsador] flanco #10  t=27,177499 s
+I (27433) pulsador: pulsacion 6
+I (27433) salida: modo 10 %: ciclo de trabajo 819
+[pulsador] flanco #11  t=27,287322 s
+[pulsador] flanco #12  t=27,287766 s
+[pulsador] flanco #13  t=27,287855 s
+[pulsador] flanco #14  t=27,964976 s
+I (28221) pulsador: pulsacion 7
+I (28221) salida: modo 50 %: ciclo de trabajo 4096
+[sensor]   medida #28  t=28,110381 s  T=22.46 C
+[sensor]   medida #29  t=29,110363 s  T=22.47 C
+[pulsador] flanco #15  t=29,624086 s
+I (29880) pulsador: pulsacion 8
+I (29880) salida: modo 100 %: ciclo de trabajo 8192
+[pulsador] flanco #16  t=29,724767 s
+[sensor]   medida #30  t=30,110381 s  T=22.48 C
+[sensor]   medida #31  t=31,110337 s  T=22.47 C
+[sensor]   medida #32  t=32,110356 s  T=22.47 C
+[sensor]   medida #33  t=33,110334 s  T=22.47 C
+[sensor]   medida #34  t=34,110359 s  T=22.47 C
+[sensor]   medida #35  t=35,110332 s  T=22.47 C
+[sensor]   medida #36  t=36,110348 s  T=22.46 C
+[sensor]   medida #37  t=37,110328 s  T=22.47 C
+[sensor]   medida #38  t=38,110348 s  T=22.47 C
+[sensor]   medida #39  t=39,110330 s  T=22.46 C
+[sensor]   medida #40  t=40,110346 s  T=22.46 C
+[sensor]   medida #41  t=41,110328 s  T=22.46 C
+[sensor]   medida #42  t=42,110374 s  T=22.46 C
+[sensor]   medida #43  t=43,110337 s  T=22.46 C
+[sensor]   medida #44  t=44,110350 s  T=22.46 C
+[sensor]   medida #45  t=45,110347 s  T=22.45 C
+[sensor]   medida #46  t=46,110355 s  T=22.45 C
+[sensor]   medida #47  t=47,110333 s  T=22.45 C
+[sensor]   medida #48  t=48,110354 s  T=22.45 C
+[sensor]   medida #49  t=49,110339 s  T=22.45 C
+[sensor]   medida #50  t=50,110354 s  T=22.45 C
+I (51334) muestreo: resumen listo con la carga en parada: medio 1000,000 ms, jitter 0,002 ms, 0 activaciones tardias
+[sensor]   medida #51  t=51,112349 s  T=22.44 C
+[sensor]   medida #52  t=52,110352 s  T=22.45 C
+[sensor]   medida #53  t=53,110351 s  T=22.42 C
+[sensor]   medida #54  t=54,110339 s  T=22.43 C
+[sensor]   medida #55  t=55,110381 s  T=22.43 C
+[sensor]   medida #56  t=56,110327 s  T=22.42 C
+[sensor]   medida #57  t=57,110348 s  T=22.42 C
+[sensor]   medida #58  t=58,110360 s  T=22.42 C
+[sensor]   medida #59  t=59,110358 s  T=22.41 C
+[sensor]   medida #60  t=60,110332 s  T=22.40 C
+[sensor]   medida #61  t=61,110359 s  T=22.40 C
+[sensor]   medida #62  t=62,110334 s  T=22.40 C
+[sensor]   medida #63  t=63,110348 s  T=22.40 C
+[sensor]   medida #64  t=64,110341 s  T=22.40 C
+
+>>> cola
+cola
+cola de sucesos: longitud 32, ocupacion maxima 2, ahora 0
+  sensor:  64 envios, 0 fallidos
+  rutina:  16 envios, 0 fallidos
+  guardiana: 80 recibidos
+  comprobacion: envios - fallidos = 80; recibidos + en cola = 80
+> [sensor]   medida #65  t=65,110381 s  T=22.39 C
+
+>>> contador
+contador
+pulsaciones: 8
+> [sensor]   medida #66  t=66,110365 s  T=22.39 C
+
+>>> flancos
+flancos
+flancos: 16 (pulsaciones: 8)
+> [sensor]   medida #67  t=67,110363 s  T=22.39 C
