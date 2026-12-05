@@ -1,0 +1,242 @@
+
+>>> inversion semaforo 50 100
+inversion semaforo 50 100
+inversion con semaforo binario: trabajo de la baja 50 ms, calculo de la media 100 ms
+  prioridad de la baja: 1 mientras la alta espera, 1 despues de devolver
+  espera de la alta: 150,365 ms
+  la baja tuvo el cerrojo: 150,369 ms
+  la media, desde que la alta pidio el cerrojo: empieza en 0,047 ms y termina en 100,226 ms
+> [sensor]   medida #141  t=141,110497 s  T=22.29 C
+
+>>> inversion mutex 50 100
+inversion mutex 50 100
+[sensor]   medida #142  t=142,110379 s  T=22.30 C
+inversion con mutex: trabajo de la baja 50 ms, calculo de la media 100 ms
+  prioridad de la baja: 3 mientras la alta espera, 1 despues de devolver
+  espera de la alta: 50,164 ms
+  la baja tuvo el cerrojo: 50,159 ms
+  la media, desde que la alta pidio el cerrojo: empieza en 50,233 ms y termina en 150,535 ms
+> 
+>>> estado
+estado
+tiempo desde el arranque: 143 s, tick a 1000 Hz
+carga: parada
+led: 100 %, ciclo de trabajo 8192 (100 % = 8192), 5000 Hz, 13 bits
+pulsaciones: 8
+temporizadores: periodo 10 ms
+sensor (0x76): T=22.30 C  P=967.23 hPa  HR=43.2 %  (medida #142, hace 971 ms)
+> [sensor]   medida #143  t=143,110399 s  T=22.30 C
+
+>>> registro
+registro
+registro: mutex si, espera 0 ms, plazo 10 ms
+  lecturas 1475, mezcladas 0
+  plazos vencidos: escritura 0, lectura 0
+> [sensor]   medida #144  t=144,110376 s  T=22.29 C
+
+>>> latencia
+latencia
+latencia: 12 muestras, minima 19 us, media 22 us, maxima 24 us (tick: 1000 us)
+> [sensor]   medida #145  t=145,110452 s  T=22.29 C
+
+>>> muestreo
+[sensor]   medida #146  t=146,110338 s  T=22.30 C
+muestreo
+Muestreo del sensor, periodo pedido 1000 ms. Ultimo resumen con cada modo de la carga:
+  carga parada           medio 1000,000 ms  min 1000,000 ms  max 1000,000 ms  jitter 0,000 ms  activaciones tardias 0  (50 intervalos, hace 45 s)
+  carga turnos           sin resumen todavia
+  carga inanicion        sin resumen todavia
+  carga corregida        sin resumen todavia
+  lecturas fallidas del sensor desde el arranque: 0
+> [sensor]   medida #147  t=147,110382 s  T=22.29 C
+
+>>> temporizadores
+temporizadores
+Temporizadores, periodo pedido 10 ms (10 ticks). Ultimo resumen con cada modo de la carga:
+ alarma de esp_timer
+  carga parada           medio 10,000 ms  min 9,979 ms  max 10,011 ms  jitter 0,032 ms  (50 intervalos, hace 0 s)
+  carga turnos           sin resumen todavia
+  carga inanicion        sin resumen todavia
+  carga corregida        sin resumen todavia
+ temporizador software
+  carga parada           medio 10,000 ms  min 9,769 ms  max 10,390 ms  jitter 0,621 ms  (50 intervalos, hace 0 s)
+  carga turnos           sin resumen todavia
+  carga inanicion        sin resumen todavia
+  carga corregida        sin resumen todavia
+  muestras perdidas con la cola llena: alarma 0, temporizador software 0
+> [sensor]   medida #148  t=148,110380 s  T=22.29 C
+
+>>> carga turnos
+carga turnos
+carga: turnos
+> I (149286) carga: turnos: carga_a +150 ms  carga_b +164 ms de calculo en el ultimo segundo
+[sensor]   medida #149  t=149,110373 s  T=22.29 C
+I (150286) carga: turnos: carga_a +210 ms  carga_b +228 ms de calculo en el ultimo segundo
+[sensor]   medida #150  t=150,110324 s  T=22.29 C
+I (151286) carga: turnos: carga_a +213 ms  carga_b +233 ms de calculo en el ultimo segundo
+[sensor]   medida #151  t=151,110316 s  T=22.29 C
+I (152286) carga: turnos: carga_a +217 ms  carga_b +234 ms de calculo en el ultimo segundo
+[sensor]   medida #152  t=152,110355 s  T=22.29 C
+I (153286) carga: turnos: carga_a +210 ms  carga_b +229 ms de calculo en el ultimo segundo
+[sensor]   medida #153  t=153,110350 s  T=22.29 C
+I (154286) carga: turnos: carga_a +228 ms  carga_b +211 ms de calculo en el ultimo segundo
+[sensor]   medida #154  t=154,110304 s  T=22.28 C
+
+>>> tareas
+tareas
+
+--- Lista de tareas (vTaskList) ---
+Nombre		Estado	Prio	Pila	Num	Nucleo
+consola        	X	4	2428	20	0
+IDLE1          	R	0	760	6	1
+IDLE0          	R	0	752	5	0
+carga_b        	B	2	2336	9	0
+carga_a        	B	2	2344	8	0
+aviso          	B	4	1600	13	1
+informe_carga  	B	4	1656	10	1
+muestreo       	B	5	2548	12	0
+Tmr Svc        	B	1	1152	7	0
+ipc0           	S	1	388	1	0
+salida         	B	4	1628	17	-1
+pulsador       	B	6	1940	18	0
+inv_alta       	S	3	2352	16	1
+inv_media      	S	2	2344	15	1
+inv_baja       	S	1	2348	14	1
+guardiana      	B	4	2748	11	0
+esp_timer      	S	22	3412	3	0
+medida_tempo   	B	5	2228	19	1
+ipc1           	S	24	604	2	1
+Estado: X en ejecucion (la que pide la lista), R lista, B bloqueada,
+S suspendida o bloqueada sin plazo, D borrada. Pila: minimo libre, en bytes.
+Nucleo: -1 sin afinidad.
+
+--- Reparto del procesador desde el arranque (vTaskGetRunTimeStats) ---
+Nombre		Tiempo (us)	Porcentaje
+consola        	60238		<1%
+carga_b        	1468413		<1%
+carga_a        	1406136		<1%
+Tmr Svc        	523427		<1%
+IDLE1          	153585388		99%
+IDLE0          	150133949		97%
+informe_carga  	11401		<1%
+muestreo       	112807		<1%
+aviso          	40400		<1%
+salida         	8616		<1%
+pulsador       	5292		<1%
+inv_alta       	188		<1%
+inv_media      	199478		<1%
+inv_baja       	99846		<1%
+guardiana      	189604		<1%
+esp_timer      	579347		<1%
+medida_tempo   	648992		<1%
+ipc1           	32310		<1%
+ipc0           	32346		<1%
+Con dos nucleos, los porcentajes suman hasta 200 %.
+
+Carga de cada nucleo: primera lectura; vuelve a pedir 'tareas' dentro de unos segundos para tener la de ese intervalo.
+
+--- Tareas propias: pila asignada y marca de agua ---
+Nombre         Prio Nucleo     Pila    Libre    Usada
+carga_a           2      0     3072     2344      728
+carga_b           2      0     3072     2336      736
+informe_carga     4      1     3072     1656     1416
+muestreo          5      0     4096     2548     1548
+aviso             4      1     3072     1600     1472
+guardiana         4      0     4096     2748     1348
+inv_baja          1      1     3072     2348      724
+inv_media         2      1     3072     2344      728
+inv_alta          3      1     3072     2352      720
+salida            4     -1     3072     1628     1444
+pulsador          6      0     3072     1940     1132
+medida_tempo      5      1     3072     2228      844
+consola           4      0     4096     2428     1668
+
+> I (155286) carga: turnos: carga_a +221 ms  carga_b +215 ms de calculo en el ultimo segundo
+[sensor]   medida #155  t=155,110410 s  T=22.28 C
+I (156286) carga: turnos: carga_a +214 ms  carga_b +234 ms de calculo en el ultimo segundo
+[sensor]   medida #156  t=156,110340 s  T=22.28 C
+I (157286) carga: turnos: carga_a +210 ms  carga_b +229 ms de calculo en el ultimo segundo
+[sensor]   medida #157  t=157,110328 s  T=22.28 C
+I (158286) carga: turnos: carga_a +214 ms  carga_b +228 ms de calculo en el ultimo segundo
+[sensor]   medida #158  t=158,110308 s  T=22.28 C
+I (159286) carga: turnos: carga_a +214 ms  carga_b +235 ms de calculo en el ultimo segundo
+[sensor]   medida #159  t=159,110357 s  T=22.28 C
+I (160286) carga: turnos: carga_a +211 ms  carga_b +232 ms de calculo en el ultimo segundo
+[sensor]   medida #160  t=160,110343 s  T=22.26 C
+
+>>> tareas
+tareas
+
+--- Lista de tareas (vTaskList) ---
+Nombre		Estado	Prio	Pila	Num	Nucleo
+consola        	X	4	2428	20	0
+IDLE1          	R	0	760	6	1
+IDLE0          	R	0	752	5	0
+carga_a        	B	2	2344	8	0
+carga_b        	B	2	2336	9	0
+aviso          	B	4	1600	13	1
+informe_carga  	B	4	1656	10	1
+muestreo       	B	5	2548	12	0
+Tmr Svc        	B	1	1152	7	0
+inv_alta       	S	3	2352	16	1
+inv_media      	S	2	2344	15	1
+inv_baja       	S	1	2348	14	1
+ipc1           	S	24	604	2	1
+ipc0           	S	1	388	1	0
+salida         	B	4	1628	17	-1
+guardiana      	B	4	2748	11	0
+esp_timer      	S	22	3412	3	0
+medida_tempo   	B	5	2228	19	1
+pulsador       	B	6	1940	18	0
+Estado: X en ejecucion (la que pide la lista), R lista, B bloqueada,
+S suspendida o bloqueada sin plazo, D borrada. Pila: minimo libre, en bytes.
+Nucleo: -1 sin afinidad.
+
+--- Reparto del procesador desde el arranque (vTaskGetRunTimeStats) ---
+Nombre		Tiempo (us)	Porcentaje
+consola        	104119		<1%
+carga_a        	2728674		1%
+carga_b        	2899965		1%
+Tmr Svc        	539734		<1%
+IDLE1          	159667351		99%
+IDLE0          	153401440		95%
+informe_carga  	20029		<1%
+muestreo       	117204		<1%
+aviso          	41951		<1%
+inv_media      	199478		<1%
+inv_baja       	99846		<1%
+ipc1           	32310		<1%
+ipc0           	32346		<1%
+salida         	8616		<1%
+guardiana      	196834		<1%
+esp_timer      	602370		<1%
+medida_tempo   	672850		<1%
+pulsador       	5292		<1%
+inv_alta       	188		<1%
+Con dos nucleos, los porcentajes suman hasta 200 %.
+
+Carga de cada nucleo en los ultimos 6116 ms:  nucleo 0, 47 %  nucleo 1, 1 %
+
+--- Tareas propias: pila asignada y marca de agua ---
+Nombre         Prio Nucleo     Pila    Libre    Usada
+carga_a           2      0     3072     2344      728
+carga_b           2      0     3072     2336      736
+informe_carga     4      1     3072     1656     1416
+muestreo          5      0     4096     2548     1548
+aviso             4      1     3072     1600     1472
+guardiana         4      0     4096     2748     1348
+inv_baja          1      1     3072     2348      724
+inv_media         2      1     3072     2344      728
+inv_alta          3      1     3072     2352      720
+salida            4     -1     3072     1628     1444
+pulsador          6      0     3072     1940     1132
+medida_tempo      5      1     3072     2228      844
+consola           4      0     4096     2428     1668
+
+> I (161286) carga: turnos: carga_a +206 ms  carga_b +220 ms de calculo en el ultimo segundo
+[sensor]   medida #161  t=161,110369 s  T=22.27 C
+
+>>> carga parada
+carga parada
+carga: parada
+> [sensor]   medida #162  t=162,110367 s  T=22.26 C

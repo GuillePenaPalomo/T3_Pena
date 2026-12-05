@@ -24,6 +24,7 @@ Este repositorio reúne en un solo proyecto de ESP-IDF las cuatro prácticas del
 - [Hardware](#hardware)
   - [Tabla de pines](#tabla-de-pines)
 - [Tabla de tareas](#tabla-de-tareas)
+  - [La lista de tareas](#la-lista-de-tareas)
 - [Tabla de recursos y mecanismos](#tabla-de-recursos-y-mecanismos)
 - [Compilar, grabar y monitorizar](#compilar-grabar-y-monitorizar)
 - [P1 · Recurso compartido con mutex](#p1--recurso-compartido-con-mutex)
@@ -68,23 +69,52 @@ La prioridad, el núcleo y la pila de cada tarea están en `main/tareas.h`, que 
 
 | Tarea | Prioridad | Activación | Núcleo | Pila (bytes) | Marca de agua (bytes) | Razón de la prioridad |
 | --- | --- | --- | --- | --- | --- | --- |
-| `pulsador` | 6 | Aviso de la rutina, por un semáforo binario | 0, el de su rutina | 3072 | Pendiente de medir | Confirma la pulsación unas decenas de milisegundos después del flanco: el plazo más corto. Por encima de todas las tareas propias que pueden ejecutarse en el núcleo 0 |
-| `muestreo` | 5 | Periódica, 1000 ms | 0 | 4096 | 2608 | El instante de cada muestra tiene que llegar a su hora, con un margen de pocos milisegundos |
-| `medida_tempo` | 5 | Cada muestra de los temporizadores, cada 10 ms por cada uno | 1 | 3072 | 2232 | Tiene que vaciar su cola antes de que se llene |
-| `salida` | 4 | Orden de cambio del LED | Sin afinidad | 3072 | 1616 | Responde a una persona: unas décimas de segundo |
-| `consola` | 4 | Línea tecleada | Sin afinidad, hasta que usa la coma flotante (véase «La lista de tareas») | 4096 | 2416 | Responde a una persona. Por encima de la carga en inanición |
-| `aviso` | 4 | Periódica, 97 ms | 1 | 3072 | Pendiente de medir | Avisa a una persona: unas décimas de segundo. Deja libres las prioridades 1 a 3 del núcleo 1 para la P2 |
-| `guardiana` | 4 | Cada mensaje de la cola de sucesos | 0 | 4096 | Pendiente de medir | Escribe a la velocidad de la consola. Por encima de la carga en inanición, para seguir escribiendo, y por debajo de quienes le envían desde el núcleo 0 (P4) |
+| `pulsador` | 6 | Aviso de la rutina, por un semáforo binario | 0, el de su rutina | 3072 | 1940 | Confirma la pulsación unas decenas de milisegundos después del flanco: el plazo más corto. Por encima de todas las tareas propias que pueden ejecutarse en el núcleo 0 |
+| `muestreo` | 5 | Periódica, 1000 ms | 0 | 4096 | 2548 | El instante de cada muestra tiene que llegar a su hora, con un margen de pocos milisegundos |
+| `medida_tempo` | 5 | Cada muestra de los temporizadores, cada 10 ms por cada uno | 1 | 3072 | 2228 | Tiene que vaciar su cola antes de que se llene |
+| `salida` | 4 | Orden de cambio del LED | Sin afinidad | 3072 | 1628 | Responde a una persona: unas décimas de segundo |
+| `consola` | 4 | Línea tecleada | Sin afinidad, hasta que usa la coma flotante (véase «La lista de tareas») | 4096 | 2428 | Responde a una persona. Por encima de la carga en inanición |
+| `aviso` | 4 | Periódica, 97 ms | 1 | 3072 | 1600 | Avisa a una persona: unas décimas de segundo. Deja libres las prioridades 1 a 3 del núcleo 1 para la P2 |
+| `guardiana` | 4 | Cada mensaje de la cola de sucesos | 0 | 4096 | 2748 | Escribe a la velocidad de la consola. Por encima de la carga en inanición, para seguir escribiendo, y por debajo de quienes le envían desde el núcleo 0 (P4) |
 | `informe_carga` | 4 | Periódica, 1000 ms | 1 | 3072 | 1656 | Una línea por segundo; por encima de la carga en inanición |
-| `inv_alta` | 3 | Aviso de `inv_baja`, en cada prueba | 1 | 3072 | Pendiente de medir | Alta de la prueba de inversión (P2) |
-| `inv_media` | 2 | Aviso de `inv_baja`, en cada prueba | 1 | 3072 | Pendiente de medir | Media de la prueba de inversión (P2) |
-| `inv_baja` | 1 | Aviso de la consola, en cada prueba | 1 | 3072 | Pendiente de medir | Baja de la prueba de inversión (P2). Por encima solo de `IDLE1` |
+| `inv_alta` | 3 | Aviso de `inv_baja`, en cada prueba | 1 | 3072 | 2352 | Alta de la prueba de inversión (P2) |
+| `inv_media` | 2 | Aviso de `inv_baja`, en cada prueba | 1 | 3072 | 2344 | Media de la prueba de inversión (P2) |
+| `inv_baja` | 1 | Aviso de la consola, en cada prueba | 1 | 3072 | 2348 | Baja de la prueba de inversión (P2). Por encima solo de `IDLE1` |
 | `carga_a`, `carga_b` | 2 (`carga_b`, 3 en inanición y corregida) | Ciclo de 47 ms: 20 de cálculo y 27 bloqueadas | 0 | 3072 | 2344 y 2336 | Cálculo de fondo, sin plazo |
 
 En esta lista de tareas se pueden añadir algunas propias del sistema: `ipc0` e `ipc1`, que ESP-IDF usa para pedir trabajo de un núcleo a otro; `esp_timer`, con prioridad 22 y fijada al núcleo 0 por omisión; `Tmr Svc`, la tarea de servicio de los temporizadores software, con prioridad 1 y fijada al núcleo 0 por `sdkconfig.defaults`; e `IDLE0` e `IDLE1`, con prioridad 0.
 
 > [!NOTE]
 > La marca de agua es el mínimo de pila expresado en bytes que le ha quedado libre a la tarea. Se mide con `uxTaskGetStackHighWaterMark()` en el comando `tareas` con todo el programa en marcha. El valor medido con la marca de agua es el resultado de una prueba en la placa y no un valor garantizado: puede bajar algo. Por esta razón se deja un margen amplio en cada pila.
+
+### La lista de tareas
+
+Capturada con el comando `tareas` en la placa, con todo el programa en marcha y después de una prueba de inversión con cada cerrojo y de pedir `estado`, `registro`, `latencia`, `muestreo` y `temporizadores`. La segunda llamada se hizo 6 s después, con la carga en turnos. La salida completa está en [`resultados/tareas.txt`](resultados/tareas.txt).
+
+| Tarea | Estado | Prio | Núcleo | Pila | Libre | Usada |
+| --- | --- | --- | --- | --- | --- | --- |
+| `pulsador` | B | 6 | 0 | 3072 | 1940 | 1132 |
+| `muestreo` | B | 5 | 0 | 4096 | 2548 | 1548 |
+| `medida_tempo` | B | 5 | 1 | 3072 | 2228 | 844 |
+| `guardiana` | B | 4 | 0 | 4096 | 2748 | 1348 |
+| `consola` | X | 4 | 0 | 4096 | 2428 | 1668 |
+| `salida` | B | 4 | sin afinidad | 3072 | 1628 | 1444 |
+| `aviso` | B | 4 | 1 | 3072 | 1600 | 1472 |
+| `informe_carga` | B | 4 | 1 | 3072 | 1656 | 1416 |
+| `inv_alta` | S | 3 | 1 | 3072 | 2352 | 720 |
+| `inv_media` | S | 2 | 1 | 3072 | 2344 | 728 |
+| `inv_baja` | S | 1 | 1 | 3072 | 2348 | 724 |
+| `carga_a` | B | 2 | 0 | 3072 | 2344 | 728 |
+| `carga_b` | B | 2 | 0 | 3072 | 2336 | 736 |
+
+Lo que se comprueba en ella:
+
+- **Las tres tareas de P2 están en el núcleo 1, con prioridades 1, 2 y 3.** En ese núcleo, ninguna otra tarea que pueda ejecutarse en él tiene una prioridad entre 1 y 3. `Tmr Svc` (1) está en el núcleo 0, y las demás tareas propias del núcleo 1 tienen 4 o 5. Salen con estado `S` porque esperan una notificación sin plazo, que `vTaskList()` escribe como suspendida.
+- **La tarea del pulsador está en el núcleo 0**, el de su rutina, con la prioridad más alta de las propias (6).
+- **La guardiana está en el núcleo 0 con prioridad 4.** Sale con estado `B` porque espera la cola sin plazo.
+- **La consola sale en el núcleo 0 aunque se creó sin afinidad.** En el ESP32-S3, una tarea que usa la unidad de coma flotante queda fijada al núcleo en que se está ejecutando, y la consola usa `float` al escribir la medida del sensor.
+- **Las pilas tienen margen.** La que menos tiene libre es `aviso`, con 1600 de 3072 bytes, casi la mitad. La guardiana usa 1348 de sus 4096 bytes: con `printf` y coma flotante gasta más que una tarea sencilla, pero le sobran más de 2,7 KB.
+- **El reparto del procesador.** Desde el arranque, las tareas inactivas se llevan el 95 % del núcleo 0 y el 99 % del núcleo 1: el programa está casi siempre esperando. En los 6 s con la carga en turnos, el núcleo 0 estuvo ocupado el 47 %: las ráfagas de 20 ms de cada ciclo de 47 ms (43 %), más `esp_timer`, `Tmr Svc`, `muestreo` y la guardiana. El núcleo 1, el 1 %.
 
 ## Tabla de recursos y mecanismos
 
