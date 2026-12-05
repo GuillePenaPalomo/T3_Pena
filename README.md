@@ -203,6 +203,15 @@ Los tres casos coinciden con la estimación:
 
 Lecturas de más o de menos respecto a 60 000 / 97 ≈ 619 se deben a que cada caso dura algo más de un minuto, por los comandos.
 
+**La tarea de aviso por umbral** se comprobó calentando el sensor con el dedo y dejándolo enfriar después. La salida está en [`resultados/p1_aviso_umbral.txt`](resultados/p1_aviso_umbral.txt):
+
+```
+W (242351) aviso: sube de 25.0 C: 25.44 C (medida #242)
+I (302394) aviso: baja de 25.0 C: 24.78 C (medida #302)
+```
+
+La temperatura pasó de 22,2 °C a un máximo de 29,6 °C y volvió a bajar. La tarea avisa una sola vez en cada cruce, con una medida nueva. Al bajar no avisa a 24,9 °C, sino a 24,78 °C, por debajo de 25,0 − 0,2 °C, por la histéresis.
+
 ## P2 · Inversión de prioridad
 
 ### ¿Qué se construye?
