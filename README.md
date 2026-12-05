@@ -157,7 +157,21 @@ Cada caso dura un minuto y empieza con `registro cero`. `aviso` lee unas 60 000 
 
 ### Resultado observado en placa
 
-*Pendiente de completar con las salidas del comando `registro` en cada caso.*
+Con el BME280 conectado, cada caso empieza con `registro cero`, dura un minuto y termina con `registro`. Las salidas completas están en [`resultados/p1_caso6.txt`](resultados/p1_caso6.txt), [`p1_caso7.txt`](resultados/p1_caso7.txt) y [`p1_caso8.txt`](resultados/p1_caso8.txt). El arranque de la placa está en [`resultados/arranque.txt`](resultados/arranque.txt).
+
+| Caso | Lecturas | Mezcladas | Plazos vencidos (escritura / lectura) | Estimado |
+| --- | --- | --- | --- | --- |
+| 6 · Mutex, espera 0 | 630 | **0** | 0 / 0 | 0 y 0 |
+| 7 · Sin mutex, espera 5 ms | 629 | **9** | 0 / 0 | ≈ 9 mezcladas |
+| 8 · Mutex, espera 20 ms | 601 | **0** | 0 / **30** | 0 mezcladas, ≈ 31 plazos vencidos de lectura |
+
+Los tres casos coinciden con la estimación:
+
+- **Caso 6.** Sin espera, el escritor sostiene el mutex unos pocos microsegundos. Ningún lector lo encuentra tomado más de 10 ms, así que no vence ningún plazo y no hay mezclas.
+- **Caso 7.** Sin mutex, la escritura queda a medias durante sus tres esperas: 15 ms de cada segundo. `aviso` lee cada 97 ms, y como 97 y 1000 no tienen divisores comunes, sus lecturas recorren todos los puntos del ciclo. En un minuto hace unas 629 lecturas, de las que cabe esperar que 629 × 15 / 1000 ≈ 9,4 caigan dentro de la escritura. Se contaron 9.
+- **Caso 8.** Con el mutex no hay ninguna mezcla. La escritura sostiene el mutex unos 60 ms (tres esperas de 20 ms). Un lector que llega cuando faltan más de 10 ms para que termine agota su plazo: es una ventana de unos 50 ms por segundo, así que vencen unos 610 × 50 / 1000 ≈ 30 plazos. Se contaron 30, **todos de lectura**. El escritor nunca espera más de unos microsegundos, porque los lectores solo copian con el mutex tomado. Cada lectura con el plazo vencido no se hace: `aviso` lo intenta en su vuelta siguiente, 97 ms después.
+
+Lecturas de más o de menos respecto a 60 000 / 97 ≈ 619 se deben a que cada caso dura algo más de un minuto, por los comandos.
 
 ## P2 · Inversión de prioridad
 
