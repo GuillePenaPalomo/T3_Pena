@@ -12,6 +12,7 @@
  */
 #pragma once
 
+#include <stdbool.h>
 #include <stdint.h>
 
 #include "freertos/FreeRTOS.h"
@@ -56,3 +57,9 @@ void guardiana_enviar_desde_isr(const suceso_t *s, BaseType_t *despertada);
 /* Escribe las cuentas: envíos y fallidos de cada origen, recibidos, longitud
  * y ocupación máxima de la cola. La llama la consola. */
 void guardiana_escribir_cuentas(void);
+
+/* Escribe o no las líneas [sensor] medida #N. Arranca escribiéndolas. Sin
+ * ellas, las medidas se siguen recibiendo y contando, y las lecturas
+ * fallidas y los flancos se siguen escribiendo. La llama la consola. */
+void guardiana_escribir_medidas(bool si);
+bool guardiana_escribe_medidas(void);
